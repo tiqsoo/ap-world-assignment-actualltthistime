@@ -8,15 +8,15 @@ namespace SpriteKind {
     export const DockMarker = SpriteKind.create()
     export const ColonyDecoration = SpriteKind.create()
 }
-const MAP_WIDTH = 200
-const MAP_HEIGHT = 200
-function pointInPolygon(x: number, y: number, points: number[], start: number, pointCount: number): boolean {
+let MAP_WIDTH = 200
+let MAP_HEIGHT = 200
+function pointInPolygon(x: number, y: number, points: number[], start: number, pointCount: number) {
     let inside = false
     for (let i = 0, j = pointCount - 1; i < pointCount; j = i++) {
-        const xi = points[start + i * 2]
-        const yi = points[start + i * 2 + 1]
-        const xj = points[start + j * 2]
-        const yj = points[start + j * 2 + 1]
+        let xi = points[start + i * 2]
+        let yi = points[start + i * 2 + 1]
+        let xj = points[start + j * 2]
+        let yj = points[start + j * 2 + 1]
         if (((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) {
             inside = !inside
         }
@@ -25,19 +25,19 @@ function pointInPolygon(x: number, y: number, points: number[], start: number, p
 }
 
 
-function createShipImage(pirate: boolean): Image {
-    const ship = image.create(24, 24)
-    const sailColor = pirate ? 15 : 1
-    const trimColor = pirate ? 1 : 13
-    const hullColor = pirate ? 4 : 14
+function createShipImage(pirate: boolean) {
+    let ship = image.create(24, 24)
+    let sailColor = pirate ? 15 : 1
+    let trimColor = pirate ? 1 : 13
+    let hullColor = pirate ? 4 : 14
     for (let y = 2; y <= 17; y++) ship.setPixel(12, y, 15)
     for (let x = 10; x <= 14; x++) ship.setPixel(x, 5, 14)
     for (let y = 5; y <= 15; y++) {
-        const left = 12 - (y - 5)
+        let left = 12 - (y - 5)
         for (let x = left; x <= 11; x++) ship.setPixel(x, y, sailColor)
     }
     for (let y = 8; y <= 15; y++) {
-        const right = 13 + (y - 8)
+        let right = 13 + (y - 8)
         for (let x = 13; x <= right; x++) ship.setPixel(x, y, sailColor)
     }
     for (let y = 6; y <= 14; y += 3) {
@@ -46,7 +46,7 @@ function createShipImage(pirate: boolean): Image {
     }
     for (let x = 4; x <= 19; x++) ship.setPixel(x, 17, 15)
     for (let y = 18; y <= 20; y++) {
-        const inset = y - 18
+        let inset = y - 18
         for (let x = 4 + inset; x <= 19 - inset; x++) ship.setPixel(x, y, hullColor)
     }
     for (let x = 7; x <= 16; x++) ship.setPixel(x, 21, 15)
@@ -74,15 +74,15 @@ function createShipImage(pirate: boolean): Image {
     return ship
 }
 
-function createUnionJackPortImage(): Image {
-    const port = image.create(24, 24)
+function createUnionJackPortImage() {
+    let port = image.create(24, 24)
     for (let y = 1; y <= 22; y++) port.setPixel(2, y, 15)
     port.setPixel(1, 1, 5)
     for (let y = 0; y < 10; y++) {
         for (let x = 0; x < 20; x++) {
             port.setPixel(x + 4, y + 2, 8)
-            const rising = Math.abs(y - x * 0.5)
-            const falling = Math.abs(y - (9 - x * 0.5))
+            let rising = Math.abs(y - x * 0.5)
+            let falling = Math.abs(y - (9 - x * 0.5))
             if (rising <= 1.35 || falling <= 1.35) port.setPixel(x + 4, y + 2, 1)
             if (Math.abs(y - (x * 0.5 + 1.1)) <= 0.55 ||
                 Math.abs(y - (9 - x * 0.5 - 1.1)) <= 0.55) port.setPixel(x + 4, y + 2, 2)
@@ -101,8 +101,8 @@ function createUnionJackPortImage(): Image {
     return port
 }
 
-function createCargoImage(): Image {
-    const box = image.create(16, 16)
+function createCargoImage() {
+    let box = image.create(16, 16)
     for (let y = 2; y <= 13; y++) for (let x = 2; x <= 13; x++) box.setPixel(x, y, 14)
     for (let x = 2; x <= 13; x++) { box.setPixel(x, 2, 15); box.setPixel(x, 13, 15) }
     for (let y = 2; y <= 13; y++) { box.setPixel(2, y, 15); box.setPixel(13, y, 15) }
@@ -113,8 +113,8 @@ function createCargoImage(): Image {
     return box
 }
 
-function createFortImage(variant: number): Image {
-    const fort = image.create(20, 20)
+function createFortImage(variant: number) {
+    let fort = image.create(20, 20)
     for (let x = 3; x <= 16; x++) fort.setPixel(x, 17, 15)
     for (let y = 7; y <= 16; y++) for (let x = 4; x <= 15; x++) fort.setPixel(x, y, 13)
     for (let x = 4; x <= 15; x += 4) for (let y = 4; y <= 7; y++) fort.setPixel(x, y, 13)
@@ -128,12 +128,12 @@ function createFortImage(variant: number): Image {
     return fort
 }
 
-function createColonyImage(): Image {
-    const building = image.create(24, 24)
+function createColonyImage() {
+    let building = image.create(24, 24)
     for (let x = 3; x <= 21; x++) building.setPixel(x, 21, 15)
     for (let y = 10; y <= 20; y++) for (let x = 5; x <= 19; x++) building.setPixel(x, y, 13)
     for (let y = 4; y <= 10; y++) {
-        const inset = y - 4
+        let inset = y - 4
         for (let x = 3 + inset; x <= 21 - inset; x++) building.setPixel(x, y, 14)
     }
     for (let x = 5; x <= 19; x++) building.setPixel(x, 10, 15)
@@ -148,8 +148,8 @@ function createColonyImage(): Image {
     return building
 }
 
-function createColonyDecoration(kind: number): Image {
-    const prop = image.create(16, 16)
+function createColonyDecoration(kind: number) {
+    let prop = image.create(16, 16)
     if (kind == 0) {
         // Palm tree.
         for (let y = 6; y <= 14; y++) prop.setPixel(8 + Math.floor((y - 6) / 4), y, 4)
@@ -188,17 +188,17 @@ function createColonyDecoration(kind: number): Image {
     return prop
 }
 
-function placeColonyDecoration(kind: number, col: number, row: number): void {
-    const prop = sprites.create(createColonyDecoration(kind), SpriteKind.ColonyDecoration)
+function placeColonyDecoration(kind: number, col: number, row: number) {
+    let prop = sprites.create(createColonyDecoration(kind), SpriteKind.ColonyDecoration)
     prop.z = 16
     tiles.placeOnTile(prop, tiles.getTileLocation(col, row))
 }
 
-function createNoobImage(trader: boolean): Image {
-    const avatar = image.create(24, 24)
-    const skin = 5
-    const shirt = trader ? 13 : 8
-    const pants = 7
+function createNoobImage(trader: boolean) {
+    let avatar = image.create(24, 24)
+    let skin = 5
+    let shirt = trader ? 13 : 8
+    let pants = 7
     for (let y = 2; y <= 8; y++) for (let x = 8; x <= 15; x++) avatar.setPixel(x, y, skin)
     for (let x = 10; x <= 11; x++) avatar.setPixel(x, 5, 15)
     for (let x = 13; x <= 14; x++) avatar.setPixel(x, 5, 15)
@@ -219,16 +219,8 @@ function createNoobImage(trader: boolean): Image {
     return avatar
 }
 
-function createTraderImage(): Image {
-    return createNoobImage(true)
-}
-
-function createSailorImage(): Image {
-    return createNoobImage(false)
-}
-
-function createDockImage(): Image {
-    const pier = image.create(24, 16)
+function createDockImage() {
+    let pier = image.create(24, 16)
     for (let y = 3; y <= 12; y++) {
         for (let x = 1; x <= 22; x++) pier.setPixel(x, y, 14)
     }
@@ -248,8 +240,8 @@ function createDockImage(): Image {
 
 let worldTerrain: Image
 
-function buildWorldMap(): void {
-    const continentPoints: number[] = [
+function buildWorldMap() {
+    let continentPoints = [
         21, 8, 18, 16, 11, 27, 9, 38, 12, 47, 9, 59, 16, 65, 25, 61, 34, 68, 42, 64, 51, 57, 55, 54,
         63, 48, 67, 43, 61, 37, 57, 32, 51, 26, 48, 21, 43, 15, 40, 11, 32, 7, 27, 8, 51, 3, 62, 1,
         73, 6, 77, 15, 71, 24, 62, 22, 56, 17, 52, 10, 11, 45, 59, 51, 61, 55, 66, 58, 72, 62, 77, 65,
@@ -264,19 +256,19 @@ function buildWorldMap(): void {
         47, 193, 53, 190, 58, 186, 55, 9, 158, 121, 170, 117, 182, 122, 190, 132, 187, 144, 178, 151, 166, 151, 157, 143,
         154, 132, 5, 128, 115, 131, 121, 130, 133, 127, 137, 125, 127, 5, 85, 23, 89, 21, 92, 24, 90, 27, 86, 27,
     ]
-    const mapImage = image.create(MAP_WIDTH, MAP_HEIGHT)
+    let mapImage = image.create(MAP_WIDTH, MAP_HEIGHT)
     mapImage.fill(1)
     let offset = 0
     while (offset < continentPoints.length) {
-        const pointCount = continentPoints[offset]
+        let pointCount = continentPoints[offset]
         offset += 1
         let minX = MAP_WIDTH - 1
         let maxX = 0
         let minY = MAP_HEIGHT - 1
         let maxY = 0
         for (let k = 0; k < pointCount; k++) {
-            const px = continentPoints[offset + k * 2]
-            const py = continentPoints[offset + k * 2 + 1]
+            let px = continentPoints[offset + k * 2]
+            let py = continentPoints[offset + k * 2 + 1]
             minX = Math.min(minX, px)
             maxX = Math.max(maxX, px)
             minY = Math.min(minY, py)
@@ -291,7 +283,7 @@ function buildWorldMap(): void {
         }
         offset += pointCount * 2
     }
-    const coastMask = image.create(MAP_WIDTH, MAP_HEIGHT)
+    let coastMask = image.create(MAP_WIDTH, MAP_HEIGHT)
     coastMask.fill(0)
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
         for (let y = 1; y < MAP_HEIGHT - 1; y++) {
@@ -315,20 +307,20 @@ function buildWorldMap(): void {
         }
     }
     // Forests and mountains are placed in groups.
-    const forestCenters = [[28,28,11,8],[49,43,10,7],[68,29,9,7],[82,77,10,8],
+    let forestCenters = [[28,28,11,8],[49,43,10,7],[68,29,9,7],[82,77,10,8],
         [102,91,8,12],[132,112,12,7],[158,44,11,8],[177,163,9,8],[42,155,8,11]]
-    const mountainCenters = [[35,48,6,4],[74,83,7,4],[119,105,6,5],[151,129,8,4],[185,174,5,4]]
+    let mountainCenters = [[35,48,6,4],[74,83,7,4],[119,105,6,5],[151,129,8,4],[185,174,5,4]]
     for (let x = 2; x < MAP_WIDTH - 2; x++) {
         for (let y = 2; y < MAP_HEIGHT - 2; y++) {
             if (mapImage.getPixel(x, y) == 2) {
                 for (let i = 0; i < forestCenters.length; i++) {
-                    const f = forestCenters[i]
-                    const dx = (x - f[0]) / f[2], dy = (y - f[1]) / f[3]
+                    let f = forestCenters[i]
+                    let dx = (x - f[0]) / f[2], dy = (y - f[1]) / f[3]
                     if (dx * dx + dy * dy < 1) mapImage.setPixel(x, y, 4)
                 }
                 for (let i = 0; i < mountainCenters.length; i++) {
-                    const m = mountainCenters[i]
-                    const dx = (x - m[0]) / m[2], dy = (y - m[1]) / m[3]
+                    let m = mountainCenters[i]
+                    let dx = (x - m[0]) / m[2], dy = (y - m[1]) / m[3]
                     if (dx * dx + dy * dy < 1 && (x + y) % 3 != 0) mapImage.setPixel(x, y, 7)
                 }
             }
@@ -349,8 +341,8 @@ function buildWorldMap(): void {
     // Leave a small harbor on the British coast.
     for (let x = 93; x <= 103; x++) {
         for (let y = 31; y <= 45; y++) {
-            const dx = (x - 98) / 5
-            const dy = (y - 38) / 7
+            let dx = (x - 98) / 5
+            let dy = (y - 38) / 7
             if (dx * dx + dy * dy <= 1) mapImage.setPixel(x, y, 1)
         }
     }
@@ -358,13 +350,13 @@ function buildWorldMap(): void {
     if (mapImage.getPixel(75, 56) == 1 || mapImage.getPixel(75, 56) == 5) {
         mapImage.setPixel(75, 56, 6)
     }
-    const transparentTile = image.create(16, 16)
+    let transparentTile = image.create(16, 16)
     transparentTile.fill(0)
     // Ocean tile.
-    const waterTile = image.create(16, 16)
+    let waterTile = image.create(16, 16)
     waterTile.fill(8)
     for (let y = 1; y < 16; y += 4) {
-        const start = (y % 8 == 1) ? 2 : 7
+        let start = (y % 8 == 1) ? 2 : 7
         for (let x = start; x < start + 5; x++) {
             waterTile.setPixel(x, y, 9)
             if (x < 15) waterTile.setPixel(x + 1, y, 9)
@@ -374,7 +366,7 @@ function buildWorldMap(): void {
     waterTile.setPixel(14, 12, 9); waterTile.setPixel(15, 12, 9)
 
     // Grass tile.
-    const landTile = image.create(16, 16)
+    let landTile = image.create(16, 16)
     landTile.fill(7)
     for (let x = 2; x <= 5; x++) landTile.setPixel(x, 3, 6)
     landTile.setPixel(3, 4, 6); landTile.setPixel(10, 10, 6)
@@ -382,7 +374,7 @@ function buildWorldMap(): void {
     landTile.setPixel(6, 14, 5)
 
     // Beach tile.
-    const coastTile = image.create(16, 16)
+    let coastTile = image.create(16, 16)
     coastTile.fill(5)
     for (let x = 0; x < 16; x++) {
         if (x % 4 != 1) coastTile.setPixel(x, 2 + (x % 3), 13)
@@ -391,7 +383,7 @@ function buildWorldMap(): void {
     for (let x = 2; x < 14; x += 4) coastTile.setPixel(x, 12, 4)
 
     // Forest tile.
-    const forestTile = image.create(16, 16)
+    let forestTile = image.create(16, 16)
     forestTile.fill(7)
     for (let y = 2; y <= 7; y++) for (let x = 2; x <= 7; x++) {
         if (Math.abs(x - 4) + Math.abs(y - 4) <= 4) forestTile.setPixel(x, y, 6)
@@ -403,7 +395,7 @@ function buildWorldMap(): void {
     forestTile.setPixel(5, 7, 14); forestTile.setPixel(12, 13, 14)
 
     // Shallow-water tile.
-    const shallowTile = image.create(16, 16)
+    let shallowTile = image.create(16, 16)
     shallowTile.fill(6)
     for (let y = 2; y < 15; y += 5) for (let x = 1 + (y % 3); x < 14; x += 6) {
         shallowTile.setPixel(x, y, 9); shallowTile.setPixel(x + 1, y, 9)
@@ -411,13 +403,13 @@ function buildWorldMap(): void {
     shallowTile.setPixel(3, 12, 8); shallowTile.setPixel(4, 12, 8)
 
     // Route arrow.
-    const routeTile = image.create(16, 16)
+    let routeTile = image.create(16, 16)
     routeTile.fill(8)
     routeTile.setPixel(12, 2, 9); routeTile.setPixel(13, 2, 9)
     routeTile.setPixel(2, 14, 9); routeTile.setPixel(3, 14, 9)
     for (let i = 0; i <= 7; i++) {
-        const x = 12 - i
-        const y = 2 + i
+        let x = 12 - i
+        let y = 2 + i
         routeTile.setPixel(x + 1, y, 4)
         routeTile.setPixel(x, y - 1, 4)
         routeTile.setPixel(x - 1, y - 1, 4)
@@ -425,8 +417,8 @@ function buildWorldMap(): void {
         routeTile.setPixel(x - 1, y + 1, 4)
     }
     for (let i = 0; i <= 7; i++) {
-        const x = 12 - i
-        const y = 2 + i
+        let x = 12 - i
+        let y = 2 + i
         routeTile.setPixel(x, y, 5)
         routeTile.setPixel(x - 1, y, 5)
     }
@@ -440,10 +432,10 @@ function buildWorldMap(): void {
     }
 
     // Mountain tile.
-    const mountainTile = image.create(16, 16)
+    let mountainTile = image.create(16, 16)
     mountainTile.fill(7)
     for (let y = 3; y <= 12; y++) {
-        const half = Math.floor((y - 3) * 0.8)
+        let half = Math.floor((y - 3) * 0.8)
         for (let x = 7 - half; x <= 7 + half; x++) {
             if (x >= 1 && x <= 14) mountainTile.setPixel(x, y, y < 8 ? 13 : 12)
         }
@@ -452,7 +444,7 @@ function buildWorldMap(): void {
     mountainTile.setPixel(7, 4, 1); mountainTile.setPixel(6, 10, 14); mountainTile.setPixel(8, 11, 14)
 
     worldTerrain = mapImage
-    const mapData = control.createBuffer(4 + MAP_WIDTH * MAP_HEIGHT)
+    let mapData = control.createBuffer(4 + MAP_WIDTH * MAP_HEIGHT)
     mapData.setNumber(NumberFormat.UInt16LE, 0, MAP_WIDTH)
     mapData.setNumber(NumberFormat.UInt16LE, 2, MAP_HEIGHT)
     for (let y = 0; y < MAP_HEIGHT; y++) {
@@ -460,40 +452,40 @@ function buildWorldMap(): void {
             mapData.setNumber(NumberFormat.UInt8LE, 4 + y * MAP_WIDTH + x, mapImage.getPixel(x, y))
         }
     }
-    const world = tiles.createTilemap(mapData, mapImage, [transparentTile, waterTile, landTile, coastTile, forestTile, shallowTile, routeTile, mountainTile], TileScale.Sixteen)
+    let world = tiles.createTilemap(mapData, mapImage, [transparentTile, waterTile, landTile, coastTile, forestTile, shallowTile, routeTile, mountainTile], TileScale.Sixteen)
     tiles.setCurrentTilemap(world)
     for (let x = 0; x < MAP_WIDTH; x++) {
         for (let y = 0; y < MAP_HEIGHT; y++) {
-            const tileIndex = mapImage.getPixel(x, y)
+            let tileIndex = mapImage.getPixel(x, y)
             if (tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7 || x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1) {
                 tiles.setWallAt(tiles.getTileLocation(x, y), true)
             }
         }
     }
 }
-const PLAYER_START_COL = 95
-const PLAYER_START_ROW = 35
-const HOME_PORT_COL = 93
-const HOME_PORT_ROW = 33
-const DOCK_COL = 58
-const DOCK_ROW = 72
-const SAILOR_START_COL = 56
-const SAILOR_START_ROW = 72
-const CARGO_COL = 55
-const CARGO_ROW = 74
-const FORT_ONE_COL = 52
-const FORT_ONE_ROW = 55
-const FORT_TWO_COL = 145
-const FORT_TWO_ROW = 72
-const COLONY_COL = 52
-const COLONY_ROW = 69
-const COLONY_NPC_COL = 54
-const COLONY_NPC_ROW = 71
-const PIRATE_COL = 76
-const PIRATE_ROW = 64
-const NORMAL_SHIP_SPEED = 90
-const COMPASS_BOOST_SPEED = 145
-const COMPASS_BOOST_DURATION_MS = 2000
+let PLAYER_START_COL = 95
+let PLAYER_START_ROW = 35
+let HOME_PORT_COL = 93
+let HOME_PORT_ROW = 33
+let DOCK_COL = 58
+let DOCK_ROW = 72
+let SAILOR_START_COL = 56
+let SAILOR_START_ROW = 72
+let CARGO_COL = 55
+let CARGO_ROW = 74
+let FORT_ONE_COL = 52
+let FORT_ONE_ROW = 55
+let FORT_TWO_COL = 145
+let FORT_TWO_ROW = 72
+let COLONY_COL = 52
+let COLONY_ROW = 69
+let COLONY_NPC_COL = 54
+let COLONY_NPC_ROW = 71
+let PIRATE_COL = 76
+let PIRATE_ROW = 64
+let NORMAL_SHIP_SPEED = 90
+let COMPASS_BOOST_SPEED = 145
+let COMPASS_BOOST_DURATION_MS = 2000
 let hasCargo = false
 let pirateHitLock = false
 let pirateAlerted = false
@@ -547,7 +539,7 @@ tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
 colony = sprites.create(createColonyImage(), SpriteKind.ColonyMarker)
 colony.z = 15
 tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
-colonyNPC = sprites.create(createTraderImage(), SpriteKind.ColonyNPC)
+colonyNPC = sprites.create(createNoobImage(true), SpriteKind.ColonyNPC)
 colonyNPC.z = 18
 tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
 
@@ -557,7 +549,7 @@ placeColonyDecoration(1, 51, 66)
 placeColonyDecoration(2, 55, 69)
 placeColonyDecoration(3, 51, 70)
 
-function spawnCargoAtColony(): void {
+function spawnCargoAtColony() {
     if (!cargoSpawned) {
         cargo = sprites.create(createCargoImage(), SpriteKind.Cargo)
         cargo.z = 18
@@ -566,18 +558,18 @@ function spawnCargoAtColony(): void {
     }
 }
 
-function distanceToTile(sprite: Sprite, col: number, row: number): number {
-    const dx = sprite.x - (col * 16 + 8)
-    const dy = sprite.y - (row * 16 + 8)
+function distanceToTile(sprite: Sprite, col: number, row: number) {
+    let dx = sprite.x - (col * 16 + 8)
+    let dy = sprite.y - (row * 16 + 8)
     return Math.sqrt(dx * dx + dy * dy)
 }
 
-function setSailorTerrainMode(onFoot: boolean): void {
+function setSailorTerrainMode(onFoot: boolean) {
     // Update collision around the colony when switching between ship and sailor.
     for (let x = 0; x < MAP_WIDTH; x++) {
         for (let y = 0; y < MAP_HEIGHT; y++) {
-            const tileIndex = worldTerrain.getPixel(x, y)
-            const boundary = x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1
+            let tileIndex = worldTerrain.getPixel(x, y)
+            let boundary = x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1
             if (onFoot) {
                 // The sailor walks on land and coast, never into ocean, forest,
                 // shallow surf, the route marker, or mountains.
@@ -623,8 +615,8 @@ game.onUpdateInterval(100, function () {
         // Give the player a short head start. The pirate starts chasing
         // after four seconds and once the ship leaves the dock.
         pirateGraceTicks += 1
-        const sailedX = mySprite.x - shipBoardingX
-        const sailedY = mySprite.y - shipBoardingY
+        let sailedX = mySprite.x - shipBoardingX
+        let sailedY = mySprite.y - shipBoardingY
         if (pirateGraceTicks >= 40 && sailedX * sailedX + sailedY * sailedY >= 48 * 48) {
             pirateHuntPending = false
             pirateAlerted = true
@@ -635,28 +627,28 @@ game.onUpdateInterval(100, function () {
     }
     if (pirateAlerted) {
         // Start the chase after the delay.
-        const alertX = mySprite.x - myEnemy.x
-        const alertY = mySprite.y - myEnemy.y
-        const alertLength = Math.sqrt(alertX * alertX + alertY * alertY)
+        let alertX = mySprite.x - myEnemy.x
+        let alertY = mySprite.y - myEnemy.y
+        let alertLength = Math.sqrt(alertX * alertX + alertY * alertY)
         if (alertLength > 1) myEnemy.setVelocity(alertX / alertLength * 58, alertY / alertLength * 58)
         else myEnemy.setVelocity(0, 0)
         return
     }
-    const centerCol = Math.floor(myEnemy.x / 16)
-    const centerRow = Math.floor(myEnemy.y / 16)
+    let centerCol = Math.floor(myEnemy.x / 16)
+    let centerRow = Math.floor(myEnemy.y / 16)
     let coastX = 0
     let coastY = 0
     let nearestDistance = 999999
     for (let dx = -6; dx <= 6; dx++) {
         for (let dy = -6; dy <= 6; dy++) {
-            const col = centerCol + dx
-            const row = centerRow + dy
+            let col = centerCol + dx
+            let row = centerRow + dy
             if (col >= 0 && col < MAP_WIDTH && row >= 0 && row < MAP_HEIGHT && worldTerrain.getPixel(col, row) == 3) {
-                const px = col * 16 + 8
-                const py = row * 16 + 8
-                const distX = myEnemy.x - px
-                const distY = myEnemy.y - py
-                const distance = distX * distX + distY * distY
+                let px = col * 16 + 8
+                let py = row * 16 + 8
+                let distX = myEnemy.x - px
+                let distY = myEnemy.y - py
+                let distance = distX * distX + distY * distY
                 if (distance < nearestDistance) {
                     nearestDistance = distance
                     coastX = px
@@ -676,9 +668,9 @@ game.onUpdateInterval(100, function () {
         }
         myEnemy.setVelocity(awayX / length * 65, awayY / length * 65)
     } else {
-        const chaseX = mySprite.x - myEnemy.x
-        const chaseY = mySprite.y - myEnemy.y
-        const chaseLength = Math.sqrt(chaseX * chaseX + chaseY * chaseY)
+        let chaseX = mySprite.x - myEnemy.x
+        let chaseY = mySprite.y - myEnemy.y
+        let chaseLength = Math.sqrt(chaseX * chaseX + chaseY * chaseY)
         if (chaseLength > 1) myEnemy.setVelocity(chaseX / chaseLength * 45, chaseY / chaseLength * 45)
         else myEnemy.setVelocity(0, 0)
     }
@@ -695,7 +687,7 @@ sprites.onOverlap(SpriteKind.Sailor, SpriteKind.Cargo, function (walker, item) {
     }
 })
 
-function completeLondonDelivery(): void {
+function completeLondonDelivery() {
     if (hasCargo && !sailorMode) {
         hasCargo = false
         info.changeScoreBy(50)
@@ -752,7 +744,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
             myEnemy.setVelocity(0, 0)
             myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
             pirateAlerted = false
-            sailor = sprites.create(createSailorImage(), SpriteKind.Sailor)
+            sailor = sprites.create(createNoobImage(false), SpriteKind.Sailor)
             sailor.z = 21
             sailor.setFlag(SpriteFlag.StayInScreen, false)
             tiles.placeOnTile(sailor, tiles.getTileLocation(SAILOR_START_COL, SAILOR_START_ROW))
