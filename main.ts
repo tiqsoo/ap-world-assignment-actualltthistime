@@ -430,13 +430,13 @@ function buildWorldMap(): void {
         routeTile.setPixel(x, y, 5)
         routeTile.setPixel(x - 1, y, 5)
     }
-    for (let i = 0; i <= 5; i++) {
-        routeTile.setPixel(2 + Math.floor(i * 0.65), 13 - i, 4)
-        routeTile.setPixel(2 + i, 13 - Math.floor(i * 0.4), 4)
+    for (let i = 0; i <= 6; i++) {
+        routeTile.setPixel(2, 5 + i, 4)
+        routeTile.setPixel(3 + i, 11, 4)
     }
-    for (let i = 0; i <= 5; i++) {
-        routeTile.setPixel(3 + Math.floor(i * 0.65), 13 - i, 5)
-        routeTile.setPixel(3 + i, 13 - Math.floor(i * 0.4), 5)
+    for (let i = 0; i <= 6; i++) {
+        routeTile.setPixel(3, 5 + i, 5)
+        routeTile.setPixel(4 + i, 10, 5)
     }
 
     // Mountain tile.
@@ -473,8 +473,8 @@ function buildWorldMap(): void {
 }
 const PLAYER_START_COL = 95
 const PLAYER_START_ROW = 35
-const HOME_PORT_COL = 98
-const HOME_PORT_ROW = 38
+const HOME_PORT_COL = 93
+const HOME_PORT_ROW = 33
 const DOCK_COL = 58
 const DOCK_ROW = 72
 const SAILOR_START_COL = 56
@@ -574,15 +574,17 @@ function distanceToTile(sprite: Sprite, col: number, row: number): number {
 
 function setSailorTerrainMode(onFoot: boolean): void {
     // Update collision around the colony when switching between ship and sailor.
-    for (let x = 45; x <= 62; x++) {
-        for (let y = 63; y <= 78; y++) {
+    for (let x = 0; x < MAP_WIDTH; x++) {
+        for (let y = 0; y < MAP_HEIGHT; y++) {
             const tileIndex = worldTerrain.getPixel(x, y)
+            const boundary = x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1
             if (onFoot) {
-                // The sailor can walk on land and beach, but not water or rough terrain.
-                tiles.setWallAt(tiles.getTileLocation(x, y), tileIndex == 1 || tileIndex == 4 || tileIndex == 5 || tileIndex == 6 || tileIndex == 7)
+                // The sailor walks on land and coast, never into ocean, forest,
+                // shallow surf, the route marker, or mountains.
+                tiles.setWallAt(tiles.getTileLocation(x, y), boundary || tileIndex == 1 || tileIndex == 4 || tileIndex == 5 || tileIndex == 6 || tileIndex == 7)
             } else {
-                // Restore the ship collision rules.
-                tiles.setWallAt(tiles.getTileLocation(x, y), tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
+                // The ship sails on water and shallow water; all land is solid.
+                tiles.setWallAt(tiles.getTileLocation(x, y), boundary || tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
             }
         }
     }
