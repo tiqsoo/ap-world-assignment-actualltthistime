@@ -52,7 +52,7 @@ function createShipImage(pirate: boolean): Image {
     for (let x = 7; x <= 16; x++) ship.setPixel(x, 21, 15)
     for (let x = 6; x <= 17; x++) ship.setPixel(x, 18, trimColor)
     if (pirate) {
-        // A compact white skull and crossed bones on the black Jolly Roger sail.
+        // Skull and crossbones for the pirate flag.
         for (let x = 9; x <= 11; x++) ship.setPixel(x, 8, 1)
         for (let x = 8; x <= 11; x++) ship.setPixel(x, 9, 1)
         for (let x = 8; x <= 11; x++) ship.setPixel(x, 10, 1)
@@ -151,7 +151,7 @@ function createColonyImage(): Image {
 function createColonyDecoration(kind: number): Image {
     const prop = image.create(16, 16)
     if (kind == 0) {
-        // Caribbean palm: curved trunk and layered green fronds.
+        // Palm tree.
         for (let y = 6; y <= 14; y++) prop.setPixel(8 + Math.floor((y - 6) / 4), y, 4)
         for (let x = 2; x <= 13; x++) {
             if (x <= 7) prop.setPixel(x, 5 + Math.floor((7 - x) / 3), 6)
@@ -159,14 +159,14 @@ function createColonyDecoration(kind: number): Image {
         }
         prop.setPixel(3, 4, 7); prop.setPixel(5, 3, 7); prop.setPixel(10, 3, 7); prop.setPixel(13, 5, 7)
     } else if (kind == 1) {
-        // Small colonial storehouse with a thatched roof and timber doorway.
+        // Storehouse.
         for (let y = 7; y <= 14; y++) for (let x = 2; x <= 13; x++) prop.setPixel(x, y, 13)
         for (let y = 3; y <= 7; y++) for (let x = 1 + (7 - y); x <= 14 - (7 - y); x++) prop.setPixel(x, y, 4)
         for (let x = 2; x <= 13; x++) prop.setPixel(x, 7, 15)
         for (let y = 10; y <= 14; y++) { prop.setPixel(7, y, 14); prop.setPixel(8, y, 14) }
         prop.setPixel(4, 9, 8); prop.setPixel(11, 9, 8)
     } else if (kind == 2) {
-        // Red-and-cream market awning over a wooden trading counter.
+        // Market stall.
         for (let x = 1; x <= 14; x++) prop.setPixel(x, 6, 15)
         for (let x = 2; x <= 13; x++) {
             prop.setPixel(x, 7, x % 4 < 2 ? 2 : 13)
@@ -176,7 +176,7 @@ function createColonyDecoration(kind: number): Image {
         for (let x = 2; x <= 13; x++) prop.setPixel(x, 12, 14)
         for (let x = 2; x <= 13; x++) prop.setPixel(x, 14, 4)
     } else {
-        // Trade goods: stacked crates and a rum/supply barrel.
+        // Cargo crates and barrel.
         for (let y = 8; y <= 14; y++) for (let x = 1; x <= 7; x++) prop.setPixel(x, y, 4)
         for (let x = 1; x <= 7; x++) { prop.setPixel(x, 8, 15); prop.setPixel(x, 14, 15) }
         for (let y = 8; y <= 14; y++) { prop.setPixel(1, y, 15); prop.setPixel(7, y, 15) }
@@ -195,31 +195,25 @@ function placeColonyDecoration(kind: number, col: number, row: number): void {
 }
 
 function createNoobImage(trader: boolean): Image {
-    // Classic early Roblox noob proportions: square yellow head/arms,
-    // blue torso, green legs. The trader gets a red-brown shirt accent.
     const avatar = image.create(24, 24)
     const skin = 5
     const shirt = trader ? 13 : 8
     const pants = 7
-    // Blocky head with a simple face.
     for (let y = 2; y <= 8; y++) for (let x = 8; x <= 15; x++) avatar.setPixel(x, y, skin)
     for (let x = 10; x <= 11; x++) avatar.setPixel(x, 5, 15)
     for (let x = 13; x <= 14; x++) avatar.setPixel(x, 5, 15)
     for (let x = 11; x <= 13; x++) avatar.setPixel(x, 7, 2)
-    // Square torso and straight block arms.
     for (let y = 9; y <= 15; y++) for (let x = 8; x <= 15; x++) avatar.setPixel(x, y, shirt)
     for (let y = 9; y <= 15; y++) {
         for (let x = 3; x <= 7; x++) avatar.setPixel(x, y, skin)
         for (let x = 16; x <= 20; x++) avatar.setPixel(x, y, skin)
     }
-    // Two separate rectangular legs and dark shoes.
     for (let y = 16; y <= 21; y++) {
         for (let x = 8; x <= 11; x++) avatar.setPixel(x, y, pants)
         for (let x = 12; x <= 15; x++) avatar.setPixel(x, y, pants)
     }
     for (let x = 8; x <= 11; x++) avatar.setPixel(x, 22, 15)
     for (let x = 12; x <= 15; x++) avatar.setPixel(x, 22, 15)
-    // Crisp dark pixel outline keeps the block silhouette readable.
     for (let x = 8; x <= 15; x++) { avatar.setPixel(x, 1, 15); avatar.setPixel(x, 8, 15) }
     for (let y = 2; y <= 7; y++) { avatar.setPixel(7, y, 15); avatar.setPixel(16, y, 15) }
     return avatar
@@ -320,7 +314,7 @@ function buildWorldMap(): void {
             }
         }
     }
-    // Intentional forest belts and mountain ridges replace mathematical speckles.
+    // Forests and mountains are placed in groups.
     const forestCenters = [[28,28,11,8],[49,43,10,7],[68,29,9,7],[82,77,10,8],
         [102,91,8,12],[132,112,12,7],[158,44,11,8],[177,163,9,8],[42,155,8,11]]
     const mountainCenters = [[35,48,6,4],[74,83,7,4],[119,105,6,5],[151,129,8,4],[185,174,5,4]]
@@ -340,7 +334,7 @@ function buildWorldMap(): void {
             }
         }
     }
-    // Shallow water hugs the coastline to create a readable surf transition.
+    // Add shallow water along the coast.
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
         for (let y = 1; y < MAP_HEIGHT - 1; y++) {
             if (mapImage.getPixel(x, y) == 1) {
@@ -352,8 +346,7 @@ function buildWorldMap(): void {
             }
         }
     }
-    // Keep the British Isles visible and cut a compact navigable harbor into
-    // the southeast shore; the Union Jack port marker sits inside that harbor.
+    // Leave a small harbor on the British coast.
     for (let x = 93; x <= 103; x++) {
         for (let y = 31; y <= 45; y++) {
             const dx = (x - 98) / 5
@@ -361,13 +354,13 @@ function buildWorldMap(): void {
             if (dx * dx + dy * dy <= 1) mapImage.setPixel(x, y, 1)
         }
     }
-    // One clear arrow marks the southwest sailing direction toward the Caribbean.
+    // Route marker pointing toward the Caribbean.
     if (mapImage.getPixel(75, 56) == 1 || mapImage.getPixel(75, 56) == 5) {
         mapImage.setPixel(75, 56, 6)
     }
     const transparentTile = image.create(16, 16)
     transparentTile.fill(0)
-    // Deep ocean: layered blue with repeating wave highlights.
+    // Ocean tile.
     const waterTile = image.create(16, 16)
     waterTile.fill(8)
     for (let y = 1; y < 16; y += 4) {
@@ -380,7 +373,7 @@ function buildWorldMap(): void {
     }
     waterTile.setPixel(14, 12, 9); waterTile.setPixel(15, 12, 9)
 
-    // Grassland: grouped highlights rather than isolated random pixels.
+    // Grass tile.
     const landTile = image.create(16, 16)
     landTile.fill(7)
     for (let x = 2; x <= 5; x++) landTile.setPixel(x, 3, 6)
@@ -388,7 +381,7 @@ function buildWorldMap(): void {
     landTile.setPixel(11, 10, 6); landTile.setPixel(10, 11, 6)
     landTile.setPixel(6, 14, 5)
 
-    // Sandy shoreline with a broken surf line and wet-sand accents.
+    // Beach tile.
     const coastTile = image.create(16, 16)
     coastTile.fill(5)
     for (let x = 0; x < 16; x++) {
@@ -397,7 +390,7 @@ function buildWorldMap(): void {
     }
     for (let x = 2; x < 14; x += 4) coastTile.setPixel(x, 12, 4)
 
-    // Forest: clustered canopy shapes with trunks and shadow pixels.
+    // Forest tile.
     const forestTile = image.create(16, 16)
     forestTile.fill(7)
     for (let y = 2; y <= 7; y++) for (let x = 2; x <= 7; x++) {
@@ -409,7 +402,7 @@ function buildWorldMap(): void {
     forestTile.setPixel(4, 5, 7); forestTile.setPixel(11, 11, 7)
     forestTile.setPixel(5, 7, 14); forestTile.setPixel(12, 13, 14)
 
-    // Turquoise shallows near beaches.
+    // Shallow-water tile.
     const shallowTile = image.create(16, 16)
     shallowTile.fill(6)
     for (let y = 2; y < 15; y += 5) for (let x = 1 + (y % 3); x < 14; x += 6) {
@@ -417,12 +410,11 @@ function buildWorldMap(): void {
     }
     shallowTile.setPixel(3, 12, 8); shallowTile.setPixel(4, 12, 8)
 
-    // Clean southwest-pointing arrow: outlined diagonal shaft and a clear V head.
+    // Route arrow.
     const routeTile = image.create(16, 16)
     routeTile.fill(8)
     routeTile.setPixel(12, 2, 9); routeTile.setPixel(13, 2, 9)
     routeTile.setPixel(2, 14, 9); routeTile.setPixel(3, 14, 9)
-    // Dark outline around the diagonal shaft.
     for (let i = 0; i <= 7; i++) {
         const x = 12 - i
         const y = 2 + i
@@ -432,14 +424,12 @@ function buildWorldMap(): void {
         routeTile.setPixel(x - 2, y, 4)
         routeTile.setPixel(x - 1, y + 1, 4)
     }
-    // Gold shaft center.
     for (let i = 0; i <= 7; i++) {
         const x = 12 - i
         const y = 2 + i
         routeTile.setPixel(x, y, 5)
         routeTile.setPixel(x - 1, y, 5)
     }
-    // Arrowhead tip points southwest; both arms open back toward the northeast.
     for (let i = 0; i <= 5; i++) {
         routeTile.setPixel(2 + Math.floor(i * 0.65), 13 - i, 4)
         routeTile.setPixel(2 + i, 13 - Math.floor(i * 0.4), 4)
@@ -449,7 +439,7 @@ function buildWorldMap(): void {
         routeTile.setPixel(3 + i, 13 - Math.floor(i * 0.4), 5)
     }
 
-    // Mountain tile: stepped pale peaks with darker foothills.
+    // Mountain tile.
     const mountainTile = image.create(16, 16)
     mountainTile.fill(7)
     for (let y = 3; y <= 12; y++) {
@@ -561,8 +551,7 @@ colonyNPC = sprites.create(createTraderImage(), SpriteKind.ColonyNPC)
 colonyNPC.z = 18
 tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
 
-// A lived-in Caribbean trading post: palms, a storehouse, a market stall, and goods.
-// These props occupy nearby grass tiles and leave the dock-to-trader path clear.
+// Add a few buildings and props around the colony.
 placeColonyDecoration(0, 49, 67)
 placeColonyDecoration(1, 51, 66)
 placeColonyDecoration(2, 55, 69)
@@ -583,28 +572,22 @@ function distanceToTile(sprite: Sprite, col: number, row: number): number {
     return Math.sqrt(dx * dx + dy * dy)
 }
 
-// Only the colony region changes collision mode while the sailor is ashore.
-// Ships are blocked by all land/coast tiles; the sailor can walk on grass and beach,
-// but still cannot walk into the ocean, forests, or mountains.
 function setSailorTerrainMode(onFoot: boolean): void {
-    // Only the colony area needs different collision while the sailor is ashore.
-    // The rest of the 200×200 map keeps its normal ship collision, avoiding a
-    // 40,000-tile rebuild every time the player boards or leaves the ship.
+    // Update collision around the colony when switching between ship and sailor.
     for (let x = 45; x <= 62; x++) {
         for (let y = 63; y <= 78; y++) {
             const tileIndex = worldTerrain.getPixel(x, y)
             if (onFoot) {
-                // The sailor can walk on land and beach, but not water, forest,
-                // shallow surf, the route marker, or mountains.
+                // The sailor can walk on land and beach, but not water or rough terrain.
                 tiles.setWallAt(tiles.getTileLocation(x, y), tileIndex == 1 || tileIndex == 4 || tileIndex == 5 || tileIndex == 6 || tileIndex == 7)
             } else {
-                // Restore ship rules: all land, coast, forest, and mountains block.
+                // Restore the ship collision rules.
                 tiles.setWallAt(tiles.getTileLocation(x, y), tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
             }
         }
     }
     if (onFoot) {
-        // Settlement objects occupy otherwise walkable land tiles.
+        // Buildings and props block the sailor.
         tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW), true)
         tiles.setWallAt(tiles.getTileLocation(COLONY_COL, COLONY_ROW), true)
         tiles.setWallAt(tiles.getTileLocation(49, 67), true)
@@ -614,14 +597,14 @@ function setSailorTerrainMode(onFoot: boolean): void {
     }
 }
 
-// The pirate hunts in open water but turns away from any coastline.
+// Keep the pirate out of shallow water and land.
 game.onUpdateInterval(100, function () {
-    // Docking is based on reaching the London harbor, not pixel-perfect overlap.
+    // Check the harbor by distance too, in case the sprites do not overlap.
     if (hasCargo && !sailorMode && distanceToTile(mySprite, HOME_PORT_COL, HOME_PORT_ROW) <= 40) {
         completeLondonDelivery()
         return
     }
-    // End the compass boost without pausing the whole game loop.
+    // End the speed boost.
     if (compassBoostTicks > 0) {
         compassBoostTicks += -1
         if (compassBoostTicks == 0) {
@@ -630,13 +613,13 @@ game.onUpdateInterval(100, function () {
         }
     }
     if (sailorMode) {
-        // The pirate waits offshore while the sailor explores the colony.
+        // The pirate waits offshore while the player is ashore.
         myEnemy.setVelocity(0, 0)
         return
     }
     if (pirateHuntPending) {
-        // Give the player time to get underway. The pirate only gives chase
-        // after 4 seconds AND once the ship has cleared the dock area.
+        // Give the player a short head start. The pirate starts chasing
+        // after four seconds and once the ship leaves the dock.
         pirateGraceTicks += 1
         const sailedX = mySprite.x - shipBoardingX
         const sailedY = mySprite.y - shipBoardingY
@@ -649,7 +632,7 @@ game.onUpdateInterval(100, function () {
         }
     }
     if (pirateAlerted) {
-        // After the grace period, the pirate recognizes the ship and commits to the chase.
+        // Start the chase after the delay.
         const alertX = mySprite.x - myEnemy.x
         const alertY = mySprite.y - myEnemy.y
         const alertLength = Math.sqrt(alertX * alertX + alertY * alertY)
@@ -699,7 +682,7 @@ game.onUpdateInterval(100, function () {
     }
 })
 
-// Cargo can only be collected on foot after speaking with the colonial trader.
+// Cargo is picked up on foot after talking to the trader.
 sprites.onOverlap(SpriteKind.Sailor, SpriteKind.Cargo, function (walker, item) {
     if (sailorMode && traderSpoken && !hasCargo) {
         hasCargo = true
@@ -719,13 +702,13 @@ function completeLondonDelivery(): void {
     }
 }
 
-// Keep the overlap trigger, but also check a generous harbor radius. This avoids
-// missing delivery when the ship reaches the port area without sprite overlap.
+// Also check distance from the harbor so delivery is not missed
+// if the sprites do not overlap.
 sprites.onOverlap(SpriteKind.Player, SpriteKind.HomePort, function (player, port) {
     completeLondonDelivery()
 })
 
-// Make the losing condition explicit: the third pirate collision ends the voyage.
+// End the game when the player runs out of lives.
 info.onLifeZero(function () {
     game.splash("VOYAGE LOST", "No lives remain. Your voyage is over.")
     game.over(false)
@@ -755,7 +738,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     if (!sailorMode) {
         if (distanceToTile(mySprite, DOCK_COL, DOCK_ROW) <= 40) {
-            // Anchor the ship offshore and switch control to the sailor on land.
+            // Leave the ship by the dock and switch to the sailor.
             sailorMode = true
             compassBoostTicks = 0
             compassReady = true
@@ -763,7 +746,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
             mySprite.setVelocity(0, 0)
             controller.moveSprite(mySprite, 0, 0)
             mySprite.setFlag(SpriteFlag.Invisible, true)
-            // The pirate quietly moves to nearby open water and waits for the ship.
+            // Move the pirate offshore while the player explores.
             myEnemy.setVelocity(0, 0)
             myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
             pirateAlerted = false
@@ -787,17 +770,17 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
                 game.showLongText("Colonial trader: The cargo is ready. Take it back to London and complete the Atlantic trade voyage.", DialogLayout.Bottom)
             }
         } else if (distanceToTile(sailor, DOCK_COL, DOCK_ROW) <= 40) {
-            // Board the waiting ship and resume sailing controls.
+            // Return to the ship.
             setSailorTerrainMode(false)
             sailor.destroy()
             sailorMode = false
-            // Never resume sailing from the shoreline tile where the player
-            // happened to stop. This is verified open ocean beside the pier.
+            // Put the ship back on open water
+            // beside the dock before switching back to ship controls.
             tiles.placeOnTile(mySprite, tiles.getTileLocation(60, 72))
             mySprite.setFlag(SpriteFlag.Invisible, false)
             controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
             myEnemy.setFlag(SpriteFlag.Invisible, false)
-            // Start the ambush timer, but do not let the pirate attack at the dock.
+            // Start the pirate timer after leaving the dock.
             shipBoardingX = mySprite.x
             shipBoardingY = mySprite.y
             pirateGraceTicks = 0
