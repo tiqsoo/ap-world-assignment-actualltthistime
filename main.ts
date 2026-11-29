@@ -26,166 +26,30 @@ function pointInPolygon(x: number, y: number, points: number[], start: number, p
 
 
 function createShipImage(pirate: boolean): Image {
-    const ship = image.create(24, 24)
-    const sailColor = pirate ? 15 : 1
-    const trimColor = pirate ? 1 : 13
-    const hullColor = pirate ? 4 : 14
-    for (let y = 2; y <= 17; y++) ship.setPixel(12, y, 15)
-    for (let x = 10; x <= 14; x++) ship.setPixel(x, 5, 14)
-    for (let y = 5; y <= 15; y++) {
-        const left = 12 - (y - 5)
-        for (let x = left; x <= 11; x++) ship.setPixel(x, y, sailColor)
-    }
-    for (let y = 8; y <= 15; y++) {
-        const right = 13 + (y - 8)
-        for (let x = 13; x <= right; x++) ship.setPixel(x, y, sailColor)
-    }
-    for (let y = 6; y <= 14; y += 3) {
-        ship.setPixel(11 - Math.floor((y - 5) * 0.7), y, trimColor)
-        ship.setPixel(13 + Math.floor((y - 8) * 0.8), y, trimColor)
-    }
-    for (let x = 4; x <= 19; x++) ship.setPixel(x, 17, 15)
-    for (let y = 18; y <= 20; y++) {
-        const inset = y - 18
-        for (let x = 4 + inset; x <= 19 - inset; x++) ship.setPixel(x, y, hullColor)
-    }
-    for (let x = 7; x <= 16; x++) ship.setPixel(x, 21, 15)
-    for (let x = 6; x <= 17; x++) ship.setPixel(x, 18, trimColor)
-    if (pirate) {
-        // Skull and crossbones for the pirate flag.
-        for (let x = 9; x <= 11; x++) ship.setPixel(x, 8, 1)
-        for (let x = 8; x <= 11; x++) ship.setPixel(x, 9, 1)
-        for (let x = 8; x <= 11; x++) ship.setPixel(x, 10, 1)
-        for (let x = 9; x <= 10; x++) ship.setPixel(x, 11, 1)
-        ship.setPixel(9, 9, 15)
-        ship.setPixel(11, 9, 15)
-        ship.setPixel(10, 10, 15)
-        ship.setPixel(7, 12, 1)
-        ship.setPixel(8, 13, 1)
-        ship.setPixel(9, 14, 1)
-        ship.setPixel(10, 15, 1)
-        ship.setPixel(10, 12, 1)
-        ship.setPixel(9, 13, 1)
-        ship.setPixel(8, 14, 1)
-        ship.setPixel(7, 15, 1)
-    }
-    ship.setPixel(18, 15, 2)
-    ship.setPixel(19, 14, 15)
-    return ship
+    return (pirate ? images.atlantic_trade_route_assets.pirateShip : images.atlantic_trade_route_assets.ship).clone()
 }
 
 function createUnionJackPortImage(): Image {
-    const port = image.create(24, 24)
-    for (let y = 1; y <= 22; y++) port.setPixel(2, y, 15)
-    port.setPixel(1, 1, 5)
-    for (let y = 0; y < 10; y++) {
-        for (let x = 0; x < 20; x++) {
-            port.setPixel(x + 4, y + 2, 8)
-            const rising = Math.abs(y - x * 0.5)
-            const falling = Math.abs(y - (9 - x * 0.5))
-            if (rising <= 1.35 || falling <= 1.35) port.setPixel(x + 4, y + 2, 1)
-            if (Math.abs(y - (x * 0.5 + 1.1)) <= 0.55 ||
-                Math.abs(y - (9 - x * 0.5 - 1.1)) <= 0.55) port.setPixel(x + 4, y + 2, 2)
-            if ((x >= 8 && x <= 11) || (y >= 3 && y <= 6)) port.setPixel(x + 4, y + 2, 1)
-            if ((x >= 9 && x <= 10) || (y >= 4 && y <= 5)) port.setPixel(x + 4, y + 2, 2)
-        }
-    }
-    for (let x = 3; x <= 22; x++) {
-        port.setPixel(x, 18, 15)
-        port.setPixel(x, 19, 13)
-        if (x % 4 < 2) port.setPixel(x, 20, 11)
-        port.setPixel(x, 21, 15)
-    }
-    port.setPixel(4, 17, 5)
-    port.setPixel(21, 17, 5)
-    return port
+    return images.atlantic_trade_route_assets.unionJackPort.clone()
 }
 
 function createCargoImage(): Image {
-    const box = image.create(16, 16)
-    for (let y = 2; y <= 13; y++) for (let x = 2; x <= 13; x++) box.setPixel(x, y, 14)
-    for (let x = 2; x <= 13; x++) { box.setPixel(x, 2, 15); box.setPixel(x, 13, 15) }
-    for (let y = 2; y <= 13; y++) { box.setPixel(2, y, 15); box.setPixel(13, y, 15) }
-    for (let y = 3; y <= 12; y++) { box.setPixel(7, y, 4); box.setPixel(8, y, 4) }
-    for (let x = 3; x <= 12; x++) { box.setPixel(x, 7, 4); box.setPixel(x, 8, 4) }
-    box.setPixel(7, 7, 5); box.setPixel(8, 7, 5); box.setPixel(7, 8, 5); box.setPixel(8, 8, 5)
-    box.setPixel(4, 4, 5); box.setPixel(11, 11, 5)
-    return box
+    return images.atlantic_trade_route_assets.cargo.clone()
 }
 
 function createFortImage(variant: number): Image {
-    const fort = image.create(20, 20)
-    for (let x = 3; x <= 16; x++) fort.setPixel(x, 17, 15)
-    for (let y = 7; y <= 16; y++) for (let x = 4; x <= 15; x++) fort.setPixel(x, y, 13)
-    for (let x = 4; x <= 15; x += 4) for (let y = 4; y <= 7; y++) fort.setPixel(x, y, 13)
-    for (let x = 4; x <= 15; x++) fort.setPixel(x, 7, 15)
-    for (let y = 5; y <= 15; y++) { fort.setPixel(3, y, 15); fort.setPixel(16, y, 15) }
-    fort.setPixel(5, 10, 8); fort.setPixel(14, 10, 8)
-    for (let y = 12; y <= 16; y++) { fort.setPixel(9, y, 14); fort.setPixel(10, y, 14) }
-    for (let y = 1; y <= 5; y++) fort.setPixel(10, y, 15)
-    fort.setPixel(11, 1, 2); fort.setPixel(12, 2, 2)
-    if (variant == 2) { fort.setPixel(8, 9, 5); fort.setPixel(11, 9, 5) }
-    return fort
+    return (variant == 2 ? images.atlantic_trade_route_assets.fortVariant2 : images.atlantic_trade_route_assets.fort).clone()
 }
 
 function createColonyImage(): Image {
-    const building = image.create(24, 24)
-    for (let x = 3; x <= 21; x++) building.setPixel(x, 21, 15)
-    for (let y = 10; y <= 20; y++) for (let x = 5; x <= 19; x++) building.setPixel(x, y, 13)
-    for (let y = 4; y <= 10; y++) {
-        const inset = y - 4
-        for (let x = 3 + inset; x <= 21 - inset; x++) building.setPixel(x, y, 14)
-    }
-    for (let x = 5; x <= 19; x++) building.setPixel(x, 10, 15)
-    for (let x = 7; x <= 17; x += 5) building.setPixel(x, 7, 4)
-    for (let y = 11; y <= 19; y++) { building.setPixel(6, y, 14); building.setPixel(18, y, 14) }
-    for (let y = 15; y <= 20; y++) { building.setPixel(11, y, 14); building.setPixel(12, y, 14) }
-    building.setPixel(8, 13, 8); building.setPixel(9, 13, 8)
-    building.setPixel(16, 13, 8); building.setPixel(17, 13, 8)
-    for (let y = 1; y <= 6; y++) building.setPixel(4, y, 15)
-    building.setPixel(5, 1, 8); building.setPixel(6, 1, 1)
-    building.setPixel(5, 2, 1); building.setPixel(6, 2, 2)
-    return building
+    return images.atlantic_trade_route_assets.colony.clone()
 }
 
 function createColonyDecoration(kind: number): Image {
-    const prop = image.create(16, 16)
-    if (kind == 0) {
-        // Palm tree.
-        for (let y = 6; y <= 14; y++) prop.setPixel(8 + Math.floor((y - 6) / 4), y, 4)
-        for (let x = 2; x <= 13; x++) {
-            if (x <= 7) prop.setPixel(x, 5 + Math.floor((7 - x) / 3), 6)
-            if (x >= 8) prop.setPixel(x, 4 + Math.floor((x - 8) / 3), 6)
-        }
-        prop.setPixel(3, 4, 7); prop.setPixel(5, 3, 7); prop.setPixel(10, 3, 7); prop.setPixel(13, 5, 7)
-    } else if (kind == 1) {
-        // Storehouse.
-        for (let y = 7; y <= 14; y++) for (let x = 2; x <= 13; x++) prop.setPixel(x, y, 13)
-        for (let y = 3; y <= 7; y++) for (let x = 1 + (7 - y); x <= 14 - (7 - y); x++) prop.setPixel(x, y, 4)
-        for (let x = 2; x <= 13; x++) prop.setPixel(x, 7, 15)
-        for (let y = 10; y <= 14; y++) { prop.setPixel(7, y, 14); prop.setPixel(8, y, 14) }
-        prop.setPixel(4, 9, 8); prop.setPixel(11, 9, 8)
-    } else if (kind == 2) {
-        // Market stall.
-        for (let x = 1; x <= 14; x++) prop.setPixel(x, 6, 15)
-        for (let x = 2; x <= 13; x++) {
-            prop.setPixel(x, 7, x % 4 < 2 ? 2 : 13)
-            prop.setPixel(x, 8, x % 4 < 2 ? 2 : 13)
-        }
-        for (let y = 9; y <= 13; y++) { prop.setPixel(3, y, 4); prop.setPixel(12, y, 4) }
-        for (let x = 2; x <= 13; x++) prop.setPixel(x, 12, 14)
-        for (let x = 2; x <= 13; x++) prop.setPixel(x, 14, 4)
-    } else {
-        // Cargo crates and barrel.
-        for (let y = 8; y <= 14; y++) for (let x = 1; x <= 7; x++) prop.setPixel(x, y, 4)
-        for (let x = 1; x <= 7; x++) { prop.setPixel(x, 8, 15); prop.setPixel(x, 14, 15) }
-        for (let y = 8; y <= 14; y++) { prop.setPixel(1, y, 15); prop.setPixel(7, y, 15) }
-        for (let y = 9; y <= 13; y++) prop.setPixel(4, y, 14)
-        for (let y = 8; y <= 14; y++) for (let x = 10; x <= 14; x++) prop.setPixel(x, y, 13)
-        for (let x = 10; x <= 14; x++) { prop.setPixel(x, 8, 15); prop.setPixel(x, 14, 15) }
-        prop.setPixel(11, 7, 15); prop.setPixel(13, 7, 15)
-    }
-    return prop
+    if (kind == 0) return images.atlantic_trade_route_assets.palmTree.clone()
+    if (kind == 1) return images.atlantic_trade_route_assets.storehouse.clone()
+    if (kind == 2) return images.atlantic_trade_route_assets.marketStall.clone()
+    return images.atlantic_trade_route_assets.cratesAndBarrel.clone()
 }
 
 function placeColonyDecoration(kind: number, col: number, row: number): void {
@@ -195,28 +59,7 @@ function placeColonyDecoration(kind: number, col: number, row: number): void {
 }
 
 function createNoobImage(trader: boolean): Image {
-    const avatar = image.create(24, 24)
-    const skin = 5
-    const shirt = trader ? 13 : 8
-    const pants = 7
-    for (let y = 2; y <= 8; y++) for (let x = 8; x <= 15; x++) avatar.setPixel(x, y, skin)
-    for (let x = 10; x <= 11; x++) avatar.setPixel(x, 5, 15)
-    for (let x = 13; x <= 14; x++) avatar.setPixel(x, 5, 15)
-    for (let x = 11; x <= 13; x++) avatar.setPixel(x, 7, 2)
-    for (let y = 9; y <= 15; y++) for (let x = 8; x <= 15; x++) avatar.setPixel(x, y, shirt)
-    for (let y = 9; y <= 15; y++) {
-        for (let x = 3; x <= 7; x++) avatar.setPixel(x, y, skin)
-        for (let x = 16; x <= 20; x++) avatar.setPixel(x, y, skin)
-    }
-    for (let y = 16; y <= 21; y++) {
-        for (let x = 8; x <= 11; x++) avatar.setPixel(x, y, pants)
-        for (let x = 12; x <= 15; x++) avatar.setPixel(x, y, pants)
-    }
-    for (let x = 8; x <= 11; x++) avatar.setPixel(x, 22, 15)
-    for (let x = 12; x <= 15; x++) avatar.setPixel(x, 22, 15)
-    for (let x = 8; x <= 15; x++) { avatar.setPixel(x, 1, 15); avatar.setPixel(x, 8, 15) }
-    for (let y = 2; y <= 7; y++) { avatar.setPixel(7, y, 15); avatar.setPixel(16, y, 15) }
-    return avatar
+    return (trader ? images.atlantic_trade_route_assets.trader : images.atlantic_trade_route_assets.sailor).clone()
 }
 
 function createTraderImage(): Image {
@@ -228,22 +71,7 @@ function createSailorImage(): Image {
 }
 
 function createDockImage(): Image {
-    const pier = image.create(24, 16)
-    for (let y = 3; y <= 12; y++) {
-        for (let x = 1; x <= 22; x++) pier.setPixel(x, y, 14)
-    }
-    for (let x = 1; x <= 22; x += 4) {
-        for (let y = 3; y <= 12; y++) pier.setPixel(x, y, 4)
-    }
-    for (let x = 2; x <= 21; x++) {
-        pier.setPixel(x, 2, 15)
-        pier.setPixel(x, 13, 15)
-    }
-    for (let x = 3; x <= 20; x += 5) {
-        pier.setPixel(x, 14, 4)
-        pier.setPixel(x + 1, 14, 4)
-    }
-    return pier
+    return images.atlantic_trade_route_assets.dock.clone()
 }
 
 let worldTerrain: Image

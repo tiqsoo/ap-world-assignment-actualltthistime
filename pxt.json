@@ -2,7 +2,8 @@
     "name": "67",
     "description": "",
     "dependencies": {
-        "device": "*"
+        "device": "*",
+        "atlantic_trade_route_assets": "github:tiqsoo/atlantic-trade-route-assets#e151533e0061cac05d5cab98f6319c751eb85feb"
     },
     "files": [
         "main.blocks",
