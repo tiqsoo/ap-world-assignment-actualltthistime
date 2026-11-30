@@ -26,61 +26,15 @@ function pointInPolygon(x: number, y: number, points: number[], start: number, p
 }
 
 
-// Step 1: Sprite asset cloning helpers (keeps exact assets, variants, and z-order)
+// Copy shared images before using them on sprites.
 function cloneAsset(assetImg: Image): Image {
     return assetImg.clone()
 }
 
-function createShipImage(pirate: boolean): Image {
-    const assetImg = pirate ? images.atlantic_trade_route_assets.pirateShip : images.atlantic_trade_route_assets.ship
-    return cloneAsset(assetImg)
-}
-
-function createUnionJackPortImage(): Image {
-    return cloneAsset(images.atlantic_trade_route_assets.unionJackPort)
-}
-
-function createCargoImage(): Image {
-    return cloneAsset(images.atlantic_trade_route_assets.cargo)
-}
-
-function createFortImage(variant: number): Image {
-    const assetImg = variant == 2 ? images.atlantic_trade_route_assets.fortVariant2 : images.atlantic_trade_route_assets.fort
-    return cloneAsset(assetImg)
-}
-
-function createColonyImage(): Image {
-    return cloneAsset(images.atlantic_trade_route_assets.colony)
-}
-
-function createColonyDecoration(kind: number): Image {
-    if (kind == 0) return cloneAsset(images.atlantic_trade_route_assets.palmTree)
-    if (kind == 1) return cloneAsset(images.atlantic_trade_route_assets.storehouse)
-    if (kind == 2) return cloneAsset(images.atlantic_trade_route_assets.marketStall)
-    return cloneAsset(images.atlantic_trade_route_assets.cratesAndBarrel)
-}
-
-function placeColonyDecoration(kind: number, col: number, row: number): void {
-    const prop = sprites.create(createColonyDecoration(kind), SpriteKind.ColonyDecoration)
+function placeColonyDecoration(assetImg: Image, col: number, row: number): void {
+    const prop = sprites.create(cloneAsset(assetImg), SpriteKind.ColonyDecoration)
     prop.z = 16
     tiles.placeOnTile(prop, tiles.getTileLocation(col, row))
-}
-
-function createNoobImage(trader: boolean): Image {
-    const assetImg = trader ? images.atlantic_trade_route_assets.trader : images.atlantic_trade_route_assets.sailor
-    return cloneAsset(assetImg)
-}
-
-function createTraderImage(): Image {
-    return createNoobImage(true)
-}
-
-function createSailorImage(): Image {
-    return createNoobImage(false)
-}
-
-function createDockImage(): Image {
-    return cloneAsset(images.atlantic_trade_route_assets.dock)
 }
 
 let worldTerrain: Image
@@ -354,7 +308,7 @@ let sailor: Sprite
 game.splash("The Atlantic Trade Route", "Bring Caribbean cargo to London")
 buildWorldMap()
 
-let mySprite = sprites.create(createShipImage(false), SpriteKind.Player)
+let mySprite = sprites.create(cloneAsset(images.atlantic_trade_route_assets.ship), SpriteKind.Player)
 mySprite.z = 20
 mySprite.setFlag(SpriteFlag.StayInScreen, false)
 mySprite.setFlag(SpriteFlag.GhostThroughWalls, false)
@@ -364,42 +318,42 @@ tiles.placeOnTile(mySprite, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START
 scene.cameraFollowSprite(mySprite)
 controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
 
-let myEnemy = sprites.create(createShipImage(true), SpriteKind.Enemy)
+let myEnemy = sprites.create(cloneAsset(images.atlantic_trade_route_assets.pirateShip), SpriteKind.Enemy)
 myEnemy.z = 20
 myEnemy.setFlag(SpriteFlag.GhostThroughWalls, false)
 tiles.placeOnTile(myEnemy, tiles.getTileLocation(PIRATE_COL, PIRATE_ROW))
 
-homePort = sprites.create(createUnionJackPortImage(), SpriteKind.HomePort)
+homePort = sprites.create(cloneAsset(images.atlantic_trade_route_assets.unionJackPort), SpriteKind.HomePort)
 homePort.z = 16
 tiles.placeOnTile(homePort, tiles.getTileLocation(HOME_PORT_COL, HOME_PORT_ROW))
 
-dockMarker = sprites.create(createDockImage(), SpriteKind.DockMarker)
+dockMarker = sprites.create(cloneAsset(images.atlantic_trade_route_assets.dock), SpriteKind.DockMarker)
 dockMarker.z = 15
 tiles.placeOnTile(dockMarker, tiles.getTileLocation(DOCK_COL, DOCK_ROW))
 
-let fortOne = sprites.create(createFortImage(1), SpriteKind.FortMarker)
+let fortOne = sprites.create(cloneAsset(images.atlantic_trade_route_assets.fort), SpriteKind.FortMarker)
 fortOne.z = 14
 tiles.placeOnTile(fortOne, tiles.getTileLocation(FORT_ONE_COL, FORT_ONE_ROW))
-let fortTwo = sprites.create(createFortImage(2), SpriteKind.FortMarker)
+let fortTwo = sprites.create(cloneAsset(images.atlantic_trade_route_assets.fortVariant2), SpriteKind.FortMarker)
 fortTwo.z = 14
 tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
 
-colony = sprites.create(createColonyImage(), SpriteKind.ColonyMarker)
+colony = sprites.create(cloneAsset(images.atlantic_trade_route_assets.colony), SpriteKind.ColonyMarker)
 colony.z = 15
 tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
-colonyNPC = sprites.create(createTraderImage(), SpriteKind.ColonyNPC)
+colonyNPC = sprites.create(cloneAsset(images.atlantic_trade_route_assets.trader), SpriteKind.ColonyNPC)
 colonyNPC.z = 18
 tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
 
 // Add a few buildings and props around the colony.
-placeColonyDecoration(0, 49, 67)
-placeColonyDecoration(1, 51, 66)
-placeColonyDecoration(2, 55, 69)
-placeColonyDecoration(3, 51, 70)
+placeColonyDecoration(images.atlantic_trade_route_assets.palmTree, 49, 67)
+placeColonyDecoration(images.atlantic_trade_route_assets.storehouse, 51, 66)
+placeColonyDecoration(images.atlantic_trade_route_assets.marketStall, 55, 69)
+placeColonyDecoration(images.atlantic_trade_route_assets.cratesAndBarrel, 51, 70)
 
 function spawnCargoAtColony(): void {
     if (!cargoSpawned) {
-        cargo = sprites.create(createCargoImage(), SpriteKind.Cargo)
+        cargo = sprites.create(cloneAsset(images.atlantic_trade_route_assets.cargo), SpriteKind.Cargo)
         cargo.z = 18
         tiles.placeOnTile(cargo, tiles.getTileLocation(CARGO_COL, CARGO_ROW))
         cargoSpawned = true
@@ -410,6 +364,14 @@ function distanceToTile(sprite: Sprite, col: number, row: number): number {
     const dx = sprite.x - (col * 16 + 8)
     const dy = sprite.y - (row * 16 + 8)
     return Math.sqrt(dx * dx + dy * dy)
+}
+
+function blockLargeObject(col: number, row: number): void {
+    for (let x = 0; x < 2; x++) {
+        for (let y = 0; y < 2; y++) {
+            tiles.setWallAt(tiles.getTileLocation(col + x, row + y), true)
+        }
+    }
 }
 
 function setSailorTerrainMode(onFoot: boolean): void {
@@ -431,14 +393,8 @@ function setSailorTerrainMode(onFoot: boolean): void {
     if (onFoot) {
         // Buildings and props block the sailor.
         // The colony and trader sprites are larger than one tile, so block their full 2x2 footprints.
-        tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL + 1, COLONY_NPC_ROW), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW + 1), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL + 1, COLONY_NPC_ROW + 1), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_COL, COLONY_ROW), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_COL + 1, COLONY_ROW), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_COL, COLONY_ROW + 1), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_COL + 1, COLONY_ROW + 1), true)
+        blockLargeObject(COLONY_NPC_COL, COLONY_NPC_ROW)
+        blockLargeObject(COLONY_COL, COLONY_ROW)
         tiles.setWallAt(tiles.getTileLocation(49, 67), true)
         tiles.setWallAt(tiles.getTileLocation(51, 66), true)
         tiles.setWallAt(tiles.getTileLocation(55, 69), true)
@@ -599,7 +555,7 @@ function disembarkAtColonyDock(): void {
     myEnemy.setVelocity(0, 0)
     myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
     pirateAlerted = false
-    sailor = sprites.create(createSailorImage(), SpriteKind.Sailor)
+    sailor = sprites.create(cloneAsset(images.atlantic_trade_route_assets.sailor), SpriteKind.Sailor)
     sailor.z = 21
     sailor.setFlag(SpriteFlag.StayInScreen, false)
     sailor.setFlag(SpriteFlag.GhostThroughWalls, false)
