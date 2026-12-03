@@ -393,6 +393,12 @@ function setSailorTerrainMode(onFoot: boolean): void {
 // Keep the pirate out of shallow water and land.
 // Check the pirate and compass every tenth of a second.
 game.onUpdateInterval(100, function () {
+    // Distance check keeps delivery reliable at the edge of the harbor.
+    if (hasCargo && !sailorMode && distanceToTile(mySprite, HOME_PORT_COL, HOME_PORT_ROW) <= 40) {
+        completeLondonDelivery()
+        return
+    }
+
     if (compassBoostTicks > 0) {
         compassBoostTicks += -1
         if (compassBoostTicks == 0 && !sailorMode) {
@@ -502,7 +508,7 @@ function talkToColonyTrader(): void {
     if (!traderSpoken) {
         traderSpoken = true
         spawnCargoAtColony()
-        game.showLongText("Colonial trader: These colonial raw materials are bound for Britain. This trade supports mercantilism by bringing wealth and resources back to the home country. The crate is just outside the settlement. Collect it, return to your ship, and deliver it to the London home port.", DialogLayout.Bottom)
+        game.showLongText("Colonial trader: These Caribbean goods are being sent to Britain. Under mercantilism, colonies supplied raw materials and bought goods from the mother country. Caribbean sugar plantations also relied on the forced labor of enslaved Africans. The crate is just outside the settlement. Collect it, return to your ship, and deliver it to London.", DialogLayout.Bottom)
         return
     }
     game.showLongText("Colonial trader: The cargo is ready. Take it back to London and complete the Atlantic trade voyage.", DialogLayout.Bottom)
@@ -541,7 +547,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
         return
     }
 
-    if (distanceToTile(sailor, DOCK_COL, DOCK_ROW) <= 40) {
+    if (distanceToTile(sailor, DOCK_COL, DOCK_ROW) <= 24) {
         boardShipFromDock()
         return
     }

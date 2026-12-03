@@ -3,15 +3,39 @@ name: MakeCode Arcade build
 on:
   push:
     branches:
+      - master
       - beginner-style-simplification
+    paths:
+      - "main.ts"
+      - "main.blocks"
+      - "pxt.json"
+      - "README.md"
+      - "assets.json"
+      - "tilemap.g.jres"
+      - "tilemap.g.ts"
+      - ".github/workflows/makecode-build.yml"
+  pull_request:
+    branches:
+      - master
+    paths:
+      - "main.ts"
+      - "main.blocks"
+      - "pxt.json"
+      - "README.md"
+      - "assets.json"
+      - "tilemap.g.jres"
+      - "tilemap.g.ts"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Install MakeCode CLI and Arcade target
@@ -22,3 +46,14 @@ jobs:
         run: pxt install
       - name: Compile MakeCode Arcade project
         run: pxt build --cloud
+      - name: Inspect compiled output
+        run: |
+          echo "MakeCode build output:"
+          find built -maxdepth 3 -type f -printf "%p (%s bytes)\n" | sort
+          test -d built
+      - name: Upload compiled project
+        uses: actions/upload-artifact@v4
+        with:
+          name: makecode-arcade-build
+          path: built/
+          if-no-files-found: error

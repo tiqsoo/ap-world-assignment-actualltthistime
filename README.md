@@ -1,26 +1,29 @@
- 
+# The Atlantic Trade Route
 
+A MakeCode Arcade game about a British trading voyage from London to a Caribbean colony.
 
-> Open this page at [https://tiqsoo.github.io/ap-world-assignment-actualltthistime/](https://tiqsoo.github.io/ap-world-assignment-actualltthistime/)
+**[Play the game](https://tiqsoo.github.io/ap-world-assignment-actualltthistime/)**  
+**[Open the project in MakeCode Arcade](https://arcade.makecode.com/#pub:github:tiqsoo/ap-world-assignment-actualltthistime)**  
+**[View the source code](https://github.com/tiqsoo/ap-world-assignment-actualltthistime)**
 
-## Use as Extension
+## Objective
 
-This repository can be added as an **extension** in MakeCode.
+Sail from London's harbor to the British Caribbean colony. Stop at the wooden pier, go ashore, speak to the trader, and collect the cargo. Return to the pier, board the ship, and sail back to London to complete the delivery.
 
-* open [https://arcade.makecode.com/](https://arcade.makecode.com/)
-* click on **New Project**
-* click on **Extensions** under the gearwheel menu
-* search for **https://github.com/tiqsoo/ap-world-assignment-actualltthistime** and import
+## Controls
 
-## Edit this project
+- **Arrow keys / D-pad:** Move the ship or sailor.
+- **A:** Go ashore, speak to the trader, or board the ship when close enough.
+- **B:** Use a temporary compass speed boost.
 
-To edit this repository in MakeCode.
+## Historical connection
 
-* open [https://arcade.makecode.com/](https://arcade.makecode.com/)
-* click on **Import** then click on **Import URL**
-* paste **https://github.com/tiqsoo/ap-world-assignment-actualltthistime** and click import
+The game represents part of the Atlantic colonial trading system. Under mercantilism, Britain treated its colonies as sources of raw materials and markets for British goods. Caribbean sugar plantations also relied on the forced labor of enslaved Africans. The game focuses on the voyage and trade route, so it does not depict the full human cost of that system.
 
-#### Metadata (used for search, rendering)
+## Scoring
 
-* for PXT/arcade
-<script src="https://makecode.com/gh-pages-embed.js"></script><script>makeCodeRender("{{ site.makecode.home_url }}", "{{ site.github.owner_name }}/{{ site.github.repository_name }}");</script>
+- Collect the cargo: **+10 points**
+- Deliver it to London: **+50 points**
+- Start with **3 lives**. A pirate collision costs one life and drops carried cargo back at the colony.
+
+Built with **Microsoft MakeCode Arcade**.
