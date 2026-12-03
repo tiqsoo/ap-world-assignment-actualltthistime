@@ -45,7 +45,12 @@ jobs:
       - name: Install project dependencies
         run: pxt install
       - name: Compile MakeCode Arcade project
-        run: pxt build --cloud
+        run: pxt build
+      - name: Verify the GitHub Pages game bundle
+        run: |
+          test -s built/debug/binary.js
+          grep -q '^// meta=' built/debug/binary.js
+          head -n 2 built/debug/binary.js
       - name: Inspect compiled output
         run: |
           echo "MakeCode build output:"
