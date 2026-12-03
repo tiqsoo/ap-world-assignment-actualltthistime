@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -46,11 +46,18 @@ jobs:
         run: pxt install
       - name: Compile MakeCode Arcade project
         run: pxt build
+      - name: Prepare the GitHub Pages game bundle
+        run: |
+          {
+            printf '%s\n' '// meta={"simUrl":"https://trg-arcade.userpxt.io/v4.2.1/---simulator","cdnUrl":"https://cdn.makecode.com","version":"0.0.0","target":"arcade","targetVersion":"4.2.1"}'
+            cat built/debug/binary.js
+          } > assets/js/binary.js
       - name: Verify the GitHub Pages game bundle
         run: |
-          test -s built/debug/binary.js
-          grep -q '^// meta=' built/debug/binary.js
-          head -n 2 built/debug/binary.js
+          test -s assets/js/binary.js
+          grep -q '^// meta={"simUrl":"https://trg-arcade.userpxt.io/v4.2.1/---simulator"' assets/js/binary.js
+          grep -q 'forced labor of enslaved Africans' assets/js/binary.js
+          head -n 2 assets/js/binary.js
       - name: Inspect compiled output
         run: |
           echo "MakeCode build output:"
@@ -60,5 +67,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: makecode-arcade-build
-          path: built/
+          path: |
+            built/
+            assets/js/binary.js
           if-no-files-found: error
+      - name: Publish the updated Pages bundle to this branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/js/binary.js
+          if git diff --cached --quiet; then
+            echo "The Pages bundle is already current."
+            exit 0
+          fi
+          git commit -m "Update published MakeCode Arcade bundle"
+          git push origin "HEAD:$GITHUB_REF_NAME"
