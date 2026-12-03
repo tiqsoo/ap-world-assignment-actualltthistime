@@ -8,6 +8,7 @@ namespace SpriteKind {
     export const DockMarker = SpriteKind.create()
     export const ColonyDecoration = SpriteKind.create()
 }
+// Make the 200 by 200 world map.
 const MAP_WIDTH = 200
 const MAP_HEIGHT = 200
 function pointInPolygon(x: number, y: number, points: number[], start: number, pointCount: number): boolean {
@@ -25,53 +26,10 @@ function pointInPolygon(x: number, y: number, points: number[], start: number, p
 }
 
 
-function createShipImage(pirate: boolean): Image {
-    return (pirate ? images.atlantic_trade_route_assets.pirateShip : images.atlantic_trade_route_assets.ship).clone()
-}
-
-function createUnionJackPortImage(): Image {
-    return images.atlantic_trade_route_assets.unionJackPort.clone()
-}
-
-function createCargoImage(): Image {
-    return images.atlantic_trade_route_assets.cargo.clone()
-}
-
-function createFortImage(variant: number): Image {
-    return (variant == 2 ? images.atlantic_trade_route_assets.fortVariant2 : images.atlantic_trade_route_assets.fort).clone()
-}
-
-function createColonyImage(): Image {
-    return images.atlantic_trade_route_assets.colony.clone()
-}
-
-function createColonyDecoration(kind: number): Image {
-    if (kind == 0) return images.atlantic_trade_route_assets.palmTree.clone()
-    if (kind == 1) return images.atlantic_trade_route_assets.storehouse.clone()
-    if (kind == 2) return images.atlantic_trade_route_assets.marketStall.clone()
-    return images.atlantic_trade_route_assets.cratesAndBarrel.clone()
-}
-
-function placeColonyDecoration(kind: number, col: number, row: number): void {
-    const prop = sprites.create(createColonyDecoration(kind), SpriteKind.ColonyDecoration)
+function placeColonyDecoration(assetImg: Image, col: number, row: number): void {
+    const prop = sprites.create(assetImg.clone(), SpriteKind.ColonyDecoration)
     prop.z = 16
     tiles.placeOnTile(prop, tiles.getTileLocation(col, row))
-}
-
-function createNoobImage(trader: boolean): Image {
-    return (trader ? images.atlantic_trade_route_assets.trader : images.atlantic_trade_route_assets.sailor).clone()
-}
-
-function createTraderImage(): Image {
-    return createNoobImage(true)
-}
-
-function createSailorImage(): Image {
-    return createNoobImage(false)
-}
-
-function createDockImage(): Image {
-    return images.atlantic_trade_route_assets.dock.clone()
 }
 
 let worldTerrain: Image
@@ -325,15 +283,10 @@ const COMPASS_BOOST_DURATION_MS = 2000
 let hasCargo = false
 let pirateHitLock = false
 let pirateAlerted = false
-let pirateHuntPending = false
-let pirateGraceTicks = 0
-let shipBoardingX = 0
-let shipBoardingY = 0
-let compassReady = true
+let pirateWaitTicks = 0
 let compassBoostTicks = 0
 let sailorMode = false
 let traderSpoken = false
-let cargoSpawned = false
 let homePort: Sprite
 let cargo: Sprite
 let colony: Sprite
@@ -344,53 +297,54 @@ let sailor: Sprite
 game.splash("The Atlantic Trade Route", "Bring Caribbean cargo to London")
 buildWorldMap()
 
-let mySprite = sprites.create(createShipImage(false), SpriteKind.Player)
+let mySprite = sprites.create(images.atlantic_trade_route_assets.ship.clone(), SpriteKind.Player)
 mySprite.z = 20
 mySprite.setFlag(SpriteFlag.StayInScreen, false)
+mySprite.setFlag(SpriteFlag.GhostThroughWalls, false)
 info.setLife(3)
 info.setScore(0)
 tiles.placeOnTile(mySprite, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
 scene.cameraFollowSprite(mySprite)
 controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
 
-let myEnemy = sprites.create(createShipImage(true), SpriteKind.Enemy)
+let myEnemy = sprites.create(images.atlantic_trade_route_assets.pirateShip.clone(), SpriteKind.Enemy)
 myEnemy.z = 20
+myEnemy.setFlag(SpriteFlag.GhostThroughWalls, false)
 tiles.placeOnTile(myEnemy, tiles.getTileLocation(PIRATE_COL, PIRATE_ROW))
 
-homePort = sprites.create(createUnionJackPortImage(), SpriteKind.HomePort)
+homePort = sprites.create(images.atlantic_trade_route_assets.unionJackPort.clone(), SpriteKind.HomePort)
 homePort.z = 16
 tiles.placeOnTile(homePort, tiles.getTileLocation(HOME_PORT_COL, HOME_PORT_ROW))
 
-dockMarker = sprites.create(createDockImage(), SpriteKind.DockMarker)
+dockMarker = sprites.create(images.atlantic_trade_route_assets.dock.clone(), SpriteKind.DockMarker)
 dockMarker.z = 15
 tiles.placeOnTile(dockMarker, tiles.getTileLocation(DOCK_COL, DOCK_ROW))
 
-let fortOne = sprites.create(createFortImage(1), SpriteKind.FortMarker)
+let fortOne = sprites.create(images.atlantic_trade_route_assets.fort.clone(), SpriteKind.FortMarker)
 fortOne.z = 14
 tiles.placeOnTile(fortOne, tiles.getTileLocation(FORT_ONE_COL, FORT_ONE_ROW))
-let fortTwo = sprites.create(createFortImage(2), SpriteKind.FortMarker)
+let fortTwo = sprites.create(images.atlantic_trade_route_assets.fortVariant2.clone(), SpriteKind.FortMarker)
 fortTwo.z = 14
 tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
 
-colony = sprites.create(createColonyImage(), SpriteKind.ColonyMarker)
+colony = sprites.create(images.atlantic_trade_route_assets.colony.clone(), SpriteKind.ColonyMarker)
 colony.z = 15
 tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
-colonyNPC = sprites.create(createTraderImage(), SpriteKind.ColonyNPC)
+colonyNPC = sprites.create(images.atlantic_trade_route_assets.trader.clone(), SpriteKind.ColonyNPC)
 colonyNPC.z = 18
 tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
 
 // Add a few buildings and props around the colony.
-placeColonyDecoration(0, 49, 67)
-placeColonyDecoration(1, 51, 66)
-placeColonyDecoration(2, 55, 69)
-placeColonyDecoration(3, 51, 70)
+placeColonyDecoration(images.atlantic_trade_route_assets.palmTree, 49, 67)
+placeColonyDecoration(images.atlantic_trade_route_assets.storehouse, 51, 66)
+placeColonyDecoration(images.atlantic_trade_route_assets.marketStall, 55, 69)
+placeColonyDecoration(images.atlantic_trade_route_assets.cratesAndBarrel, 51, 70)
 
 function spawnCargoAtColony(): void {
-    if (!cargoSpawned) {
-        cargo = sprites.create(createCargoImage(), SpriteKind.Cargo)
+    if (!hasCargo) {
+        cargo = sprites.create(images.atlantic_trade_route_assets.cargo.clone(), SpriteKind.Cargo)
         cargo.z = 18
         tiles.placeOnTile(cargo, tiles.getTileLocation(CARGO_COL, CARGO_ROW))
-        cargoSpawned = true
     }
 }
 
@@ -398,6 +352,14 @@ function distanceToTile(sprite: Sprite, col: number, row: number): number {
     const dx = sprite.x - (col * 16 + 8)
     const dy = sprite.y - (row * 16 + 8)
     return Math.sqrt(dx * dx + dy * dy)
+}
+
+function blockLargeObject(col: number, row: number): void {
+    for (let x = 0; x < 2; x++) {
+        for (let y = 0; y < 2; y++) {
+            tiles.setWallAt(tiles.getTileLocation(col + x, row + y), true)
+        }
+    }
 }
 
 function setSailorTerrainMode(onFoot: boolean): void {
@@ -418,8 +380,9 @@ function setSailorTerrainMode(onFoot: boolean): void {
     }
     if (onFoot) {
         // Buildings and props block the sailor.
-        tiles.setWallAt(tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW), true)
-        tiles.setWallAt(tiles.getTileLocation(COLONY_COL, COLONY_ROW), true)
+        // The colony and trader sprites are larger than one tile, so block their full 2x2 footprints.
+        blockLargeObject(COLONY_NPC_COL, COLONY_NPC_ROW)
+        blockLargeObject(COLONY_COL, COLONY_ROW)
         tiles.setWallAt(tiles.getTileLocation(49, 67), true)
         tiles.setWallAt(tiles.getTileLocation(51, 66), true)
         tiles.setWallAt(tiles.getTileLocation(55, 69), true)
@@ -428,87 +391,43 @@ function setSailorTerrainMode(onFoot: boolean): void {
 }
 
 // Keep the pirate out of shallow water and land.
+// Check the pirate and compass every tenth of a second.
 game.onUpdateInterval(100, function () {
-    // Check the harbor by distance too, in case the sprites do not overlap.
+    // Distance check keeps delivery reliable at the edge of the harbor.
     if (hasCargo && !sailorMode && distanceToTile(mySprite, HOME_PORT_COL, HOME_PORT_ROW) <= 40) {
         completeLondonDelivery()
         return
     }
-    // End the speed boost.
+
     if (compassBoostTicks > 0) {
         compassBoostTicks += -1
-        if (compassBoostTicks == 0) {
-            if (!sailorMode) controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
-            compassReady = true
+        if (compassBoostTicks == 0 && !sailorMode) {
+            controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
         }
     }
+
+    // The pirate waits while the player is on land.
     if (sailorMode) {
-        // The pirate waits offshore while the player is ashore.
         myEnemy.setVelocity(0, 0)
         return
     }
-    if (pirateHuntPending) {
-        // Give the player a short head start. The pirate starts chasing
-        // after four seconds and once the ship leaves the dock.
-        pirateGraceTicks += 1
-        const sailedX = mySprite.x - shipBoardingX
-        const sailedY = mySprite.y - shipBoardingY
-        if (pirateGraceTicks >= 40 && sailedX * sailedX + sailedY * sailedY >= 48 * 48) {
-            pirateHuntPending = false
-            pirateAlerted = true
-        } else {
-            myEnemy.setVelocity(0, 0)
-            return
-        }
-    }
-    if (pirateAlerted) {
-        // Start the chase after the delay.
-        const alertX = mySprite.x - myEnemy.x
-        const alertY = mySprite.y - myEnemy.y
-        const alertLength = Math.sqrt(alertX * alertX + alertY * alertY)
-        if (alertLength > 1) myEnemy.setVelocity(alertX / alertLength * 58, alertY / alertLength * 58)
-        else myEnemy.setVelocity(0, 0)
+
+    // Give the ship a few seconds to leave the dock.
+    if (pirateWaitTicks > 0) {
+        pirateWaitTicks += -1
+        myEnemy.setVelocity(0, 0)
         return
     }
-    const centerCol = Math.floor(myEnemy.x / 16)
-    const centerRow = Math.floor(myEnemy.y / 16)
-    let coastX = 0
-    let coastY = 0
-    let nearestDistance = 999999
-    for (let dx = -6; dx <= 6; dx++) {
-        for (let dy = -6; dy <= 6; dy++) {
-            const col = centerCol + dx
-            const row = centerRow + dy
-            if (col >= 0 && col < MAP_WIDTH && row >= 0 && row < MAP_HEIGHT && worldTerrain.getPixel(col, row) == 3) {
-                const px = col * 16 + 8
-                const py = row * 16 + 8
-                const distX = myEnemy.x - px
-                const distY = myEnemy.y - py
-                const distance = distX * distX + distY * distY
-                if (distance < nearestDistance) {
-                    nearestDistance = distance
-                    coastX = px
-                    coastY = py
-                }
-            }
-        }
+
+    // The pirate starts following when the ship gets close.
+    if (!pirateAlerted && distanceToTile(mySprite, Math.floor(myEnemy.x / 16), Math.floor(myEnemy.y / 16)) < 420) {
+        pirateAlerted = true
     }
-    if (nearestDistance < 80 * 80) {
-        let awayX = myEnemy.x - coastX
-        let awayY = myEnemy.y - coastY
-        let length = Math.sqrt(awayX * awayX + awayY * awayY)
-        if (length < 1) {
-            awayX = 1
-            awayY = 0
-            length = 1
-        }
-        myEnemy.setVelocity(awayX / length * 65, awayY / length * 65)
+
+    if (pirateAlerted) {
+        myEnemy.follow(mySprite, 45)
     } else {
-        const chaseX = mySprite.x - myEnemy.x
-        const chaseY = mySprite.y - myEnemy.y
-        const chaseLength = Math.sqrt(chaseX * chaseX + chaseY * chaseY)
-        if (chaseLength > 1) myEnemy.setVelocity(chaseX / chaseLength * 45, chaseY / chaseLength * 45)
-        else myEnemy.setVelocity(0, 0)
+        myEnemy.setVelocity(0, 0)
     }
 })
 
@@ -516,7 +435,6 @@ game.onUpdateInterval(100, function () {
 sprites.onOverlap(SpriteKind.Sailor, SpriteKind.Cargo, function (walker, item) {
     if (sailorMode && traderSpoken && !hasCargo) {
         hasCargo = true
-        cargoSpawned = false
         item.destroy(effects.disintegrate)
         info.changeScoreBy(10)
         game.showLongText("Cargo secured! Return to the wooden dock, press A to board, and sail back to London.", DialogLayout.Bottom)
@@ -552,8 +470,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
         tiles.placeOnTile(player, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
         myEnemy.setPosition(PIRATE_COL * 16 + 8, PIRATE_ROW * 16 + 8)
         pirateAlerted = false
-        pirateHuntPending = false
-        pirateGraceTicks = 0
+        pirateWaitTicks = 20
         if (hasCargo) {
             hasCargo = false
             spawnCargoAtColony()
@@ -565,71 +482,83 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
     }
 })
 
+// A button: get off the ship, talk to the trader, or get back on.
+function disembarkAtColonyDock(): void {
+    sailorMode = true
+    compassBoostTicks = 0
+    setSailorTerrainMode(true)
+    mySprite.setVelocity(0, 0)
+    controller.moveSprite(mySprite, 0, 0)
+    mySprite.setFlag(SpriteFlag.Invisible, true)
+    // Move the pirate offshore while the player explores.
+    myEnemy.setVelocity(0, 0)
+    myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
+    pirateAlerted = false
+    sailor = sprites.create(images.atlantic_trade_route_assets.sailor.clone(), SpriteKind.Sailor)
+    sailor.z = 21
+    sailor.setFlag(SpriteFlag.StayInScreen, false)
+    sailor.setFlag(SpriteFlag.GhostThroughWalls, false)
+    tiles.placeOnTile(sailor, tiles.getTileLocation(SAILOR_START_COL, SAILOR_START_ROW))
+    controller.moveSprite(sailor, 70, 70)
+    scene.cameraFollowSprite(sailor)
+    game.showLongText("You have docked at the British Caribbean colony. Walk inland to the trader and press A to speak. The trader will release the cargo for your return voyage.", DialogLayout.Bottom)
+}
+
+function talkToColonyTrader(): void {
+    if (!traderSpoken) {
+        traderSpoken = true
+        spawnCargoAtColony()
+        game.showLongText("Colonial trader: These Caribbean goods are being sent to Britain. Under mercantilism, colonies supplied raw materials and bought goods from the mother country. Caribbean sugar plantations also relied on the forced labor of enslaved Africans. The crate is just outside the settlement. Collect it, return to your ship, and deliver it to London.", DialogLayout.Bottom)
+        return
+    }
+    game.showLongText("Colonial trader: The cargo is ready. Take it back to London and complete the Atlantic trade voyage.", DialogLayout.Bottom)
+}
+
+function boardShipFromDock(): void {
+    setSailorTerrainMode(false)
+    sailor.destroy()
+    sailorMode = false
+    // Put the ship back on open water beside the dock before switching back to ship controls.
+    tiles.placeOnTile(mySprite, tiles.getTileLocation(60, 72))
+    mySprite.setFlag(SpriteFlag.Invisible, false)
+    controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
+    myEnemy.setFlag(SpriteFlag.Invisible, false)
+    // Start the pirate timer after leaving the dock.
+    pirateAlerted = false
+    pirateWaitTicks = 40
+    myEnemy.setVelocity(0, 0)
+    scene.cameraFollowSprite(mySprite)
+    const boardingNotice = hasCargo ? "Return to London with the cargo." : "The trader is waiting inland."
+    game.splash("Back aboard!", boardingNotice)
+}
+
 controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     if (!sailorMode) {
         if (distanceToTile(mySprite, DOCK_COL, DOCK_ROW) <= 40) {
-            // Leave the ship by the dock and switch to the sailor.
-            sailorMode = true
-            compassBoostTicks = 0
-            compassReady = true
-            setSailorTerrainMode(true)
-            mySprite.setVelocity(0, 0)
-            controller.moveSprite(mySprite, 0, 0)
-            mySprite.setFlag(SpriteFlag.Invisible, true)
-            // Move the pirate offshore while the player explores.
-            myEnemy.setVelocity(0, 0)
-            myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
-            pirateAlerted = false
-            sailor = sprites.create(createSailorImage(), SpriteKind.Sailor)
-            sailor.z = 21
-            sailor.setFlag(SpriteFlag.StayInScreen, false)
-            tiles.placeOnTile(sailor, tiles.getTileLocation(SAILOR_START_COL, SAILOR_START_ROW))
-            controller.moveSprite(sailor, 70, 70)
-            scene.cameraFollowSprite(sailor)
-            game.showLongText("You have docked at the British Caribbean colony. Walk inland to the trader and press A to speak. The trader will release the cargo for your return voyage.", DialogLayout.Bottom)
-        } else {
-            game.splash("Find the colony dock", "Sail to the wooden pier and press A.")
+            disembarkAtColonyDock()
+            return
         }
-    } else {
-        if (distanceToTile(sailor, COLONY_NPC_COL, COLONY_NPC_ROW) <= 28) {
-            if (!traderSpoken) {
-                traderSpoken = true
-                spawnCargoAtColony()
-                game.showLongText("Colonial trader: These colonial raw materials are bound for Britain. This trade supports mercantilism by bringing wealth and resources back to the home country. The crate is just outside the settlement. Collect it, return to your ship, and deliver it to the London home port.", DialogLayout.Bottom)
-            } else {
-                game.showLongText("Colonial trader: The cargo is ready. Take it back to London and complete the Atlantic trade voyage.", DialogLayout.Bottom)
-            }
-        } else if (distanceToTile(sailor, DOCK_COL, DOCK_ROW) <= 40) {
-            // Return to the ship.
-            setSailorTerrainMode(false)
-            sailor.destroy()
-            sailorMode = false
-            // Put the ship back on open water
-            // beside the dock before switching back to ship controls.
-            tiles.placeOnTile(mySprite, tiles.getTileLocation(60, 72))
-            mySprite.setFlag(SpriteFlag.Invisible, false)
-            controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
-            myEnemy.setFlag(SpriteFlag.Invisible, false)
-            // Start the pirate timer after leaving the dock.
-            shipBoardingX = mySprite.x
-            shipBoardingY = mySprite.y
-            pirateGraceTicks = 0
-            pirateAlerted = false
-            pirateHuntPending = true
-            myEnemy.setVelocity(0, 0)
-            scene.cameraFollowSprite(mySprite)
-            game.splash("Back aboard!", hasCargo ? "Return to London with the cargo." : "The trader is waiting inland.")
-        } else {
-            game.splash("Explore the colony", "Find the trader or return to the dock.")
-        }
+        game.splash("Find the colony dock", "Sail to the wooden pier and press A.")
+        return
     }
+
+    if (distanceToTile(sailor, COLONY_NPC_COL, COLONY_NPC_ROW) <= 28) {
+        talkToColonyTrader()
+        return
+    }
+
+    if (distanceToTile(sailor, DOCK_COL, DOCK_ROW) <= 24) {
+        boardShipFromDock()
+        return
+    }
+
+    game.splash("Explore the colony", "Find the trader or return to the dock.")
 })
 
-game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate avoids coastlines.", DialogLayout.Bottom)
+game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: it starts chasing when your ship gets close, and each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate follows your ship when it gets close.", DialogLayout.Bottom)
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (compassReady && !sailorMode) {
-        compassReady = false
+    if (compassBoostTicks == 0 && !sailorMode) {
         compassBoostTicks = COMPASS_BOOST_DURATION_MS / 100
         controller.moveSprite(mySprite, COMPASS_BOOST_SPEED, COMPASS_BOOST_SPEED)
     }
