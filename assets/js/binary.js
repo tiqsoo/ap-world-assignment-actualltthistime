@@ -2718,7 +2718,7 @@ switch (step) {
   case 13:
     r0 = s.retval;
     s.tmp_1 = r0;
-    r0 = (s.tmp_1 <= 28);
+    r0 = (s.tmp_1 <= 40);
     s.tmp_0 = r0;
     r0 = pxsim_numops_toBoolDecr(s.tmp_0);
     if (!r0) { step = 5; continue; }
