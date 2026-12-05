@@ -542,7 +542,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
         return
     }
 
-    if (distanceToTile(sailor, COLONY_NPC_COL, COLONY_NPC_ROW) <= 28) {
+    if (distanceToTile(sailor, COLONY_NPC_COL, COLONY_NPC_ROW) <= 40) {
         talkToColonyTrader()
         return
     }
