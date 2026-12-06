@@ -33,6 +33,7 @@ function placeColonyDecoration(assetImg: Image, col: number, row: number): void 
 }
 
 let worldTerrain: Image
+let worldMap: tiles.TileMapData
 
 function buildWorldMap(): void {
     const continentPoints: number[] = [
@@ -238,24 +239,23 @@ function buildWorldMap(): void {
     mountainTile.setPixel(7, 4, 1); mountainTile.setPixel(6, 10, 14); mountainTile.setPixel(8, 11, 14)
 
     worldTerrain = mapImage
+    // Create the tilemap layer empty, then set tile IDs and collision walls
+    // directly on the TileMapData object. This avoids mixing pixel data with
+    // the encoded tilemap buffer and keeps later wall changes on one map.
     const mapData = control.createBuffer(4 + MAP_WIDTH * MAP_HEIGHT)
     mapData.setNumber(NumberFormat.UInt16LE, 0, MAP_WIDTH)
     mapData.setNumber(NumberFormat.UInt16LE, 2, MAP_HEIGHT)
-    for (let y = 0; y < MAP_HEIGHT; y++) {
-        for (let x = 0; x < MAP_WIDTH; x++) {
-            mapData.setNumber(NumberFormat.UInt8LE, 4 + y * MAP_WIDTH + x, mapImage.getPixel(x, y))
-        }
-    }
-    const world = tiles.createTilemap(mapData, mapImage, [transparentTile, waterTile, landTile, coastTile, forestTile, shallowTile, routeTile, mountainTile], TileScale.Sixteen)
-    tiles.setCurrentTilemap(world)
+    const world = tiles.createTilemap(mapData, image.create(MAP_WIDTH, MAP_HEIGHT), [transparentTile, waterTile, landTile, coastTile, forestTile, shallowTile, routeTile, mountainTile], TileScale.Sixteen)
     for (let x = 0; x < MAP_WIDTH; x++) {
         for (let y = 0; y < MAP_HEIGHT; y++) {
             const tileIndex = mapImage.getPixel(x, y)
-            if (tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7 || x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1) {
-                tiles.setWallAt(tiles.getTileLocation(x, y), true)
-            }
+            world.setTile(x, y, tileIndex)
+            const boundary = x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1
+            world.setWall(x, y, boundary || tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
         }
     }
+    worldMap = world
+    tiles.setCurrentTilemap(worldMap)
 }
 const PLAYER_START_COL = 95
 const PLAYER_START_ROW = 35
@@ -348,6 +348,40 @@ function spawnCargoAtColony(): void {
     }
 }
 
+function spritesTouch(first: Sprite, second: Sprite): boolean {
+    return Math.abs(first.x - second.x) < (first.width + second.width) / 2 &&
+        Math.abs(first.y - second.y) < (first.height + second.height) / 2
+}
+
+function collectCargo(item: Sprite): void {
+    if (sailorMode && traderSpoken && !hasCargo) {
+        hasCargo = true
+        item.destroy(effects.disintegrate)
+        info.changeScoreBy(10)
+        game.showLongText("Cargo secured! Return to the wooden dock, press A to board, and sail back to London.", DialogLayout.Bottom)
+    }
+}
+
+function handlePirateCollision(player: Sprite): void {
+    if (!pirateHitLock && !sailorMode) {
+        pirateHitLock = true
+        info.changeLifeBy(-1)
+        player.setFlag(SpriteFlag.GhostThroughSprites, true)
+        tiles.placeOnTile(player, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
+        myEnemy.setPosition(PIRATE_COL * 16 + 8, PIRATE_ROW * 16 + 8)
+        pirateAlerted = false
+        pirateWaitTicks = 20
+        if (hasCargo) {
+            hasCargo = false
+            spawnCargoAtColony()
+            game.splash("Cargo lost!", "It has been dropped at the colony.")
+        }
+        pause(900)
+        player.setFlag(SpriteFlag.GhostThroughSprites, false)
+        pirateHitLock = false
+    }
+}
+
 function distanceToTile(sprite: Sprite, col: number, row: number): number {
     const dx = sprite.x - (col * 16 + 8)
     const dy = sprite.y - (row * 16 + 8)
@@ -357,7 +391,7 @@ function distanceToTile(sprite: Sprite, col: number, row: number): number {
 function blockLargeObject(col: number, row: number): void {
     for (let x = 0; x < 2; x++) {
         for (let y = 0; y < 2; y++) {
-            tiles.setWallAt(tiles.getTileLocation(col + x, row + y), true)
+            worldMap.setWall(col + x, row + y, true)
         }
     }
 }
@@ -371,10 +405,10 @@ function setSailorTerrainMode(onFoot: boolean): void {
             if (onFoot) {
                 // The sailor walks on land and coast, never into ocean, forest,
                 // shallow surf, the route marker, or mountains.
-                tiles.setWallAt(tiles.getTileLocation(x, y), boundary || tileIndex == 1 || tileIndex == 4 || tileIndex == 5 || tileIndex == 6 || tileIndex == 7)
+                worldMap.setWall(x, y, boundary || tileIndex == 1 || tileIndex == 4 || tileIndex == 5 || tileIndex == 6 || tileIndex == 7)
             } else {
                 // The ship sails on water and shallow water; all land is solid.
-                tiles.setWallAt(tiles.getTileLocation(x, y), boundary || tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
+                worldMap.setWall(x, y, boundary || tileIndex == 2 || tileIndex == 3 || tileIndex == 4 || tileIndex == 7)
             }
         }
     }
@@ -383,16 +417,25 @@ function setSailorTerrainMode(onFoot: boolean): void {
         // The colony and trader sprites are larger than one tile, so block their full 2x2 footprints.
         blockLargeObject(COLONY_NPC_COL, COLONY_NPC_ROW)
         blockLargeObject(COLONY_COL, COLONY_ROW)
-        tiles.setWallAt(tiles.getTileLocation(49, 67), true)
-        tiles.setWallAt(tiles.getTileLocation(51, 66), true)
-        tiles.setWallAt(tiles.getTileLocation(55, 69), true)
-        tiles.setWallAt(tiles.getTileLocation(51, 70), true)
+        worldMap.setWall(49, 67, true)
+        worldMap.setWall(51, 66, true)
+        worldMap.setWall(55, 69, true)
+        worldMap.setWall(51, 70, true)
     }
 }
 
 // Keep the pirate out of shallow water and land.
 // Check the pirate and compass every tenth of a second.
 game.onUpdateInterval(100, function () {
+    // Fallback contact checks: Arcade overlap events can be missed when a
+    // sprite is repositioned or collision flags are changing during a mode switch.
+    if (!sailorMode && !pirateHitLock && spritesTouch(mySprite, myEnemy)) {
+        handlePirateCollision(mySprite)
+        return
+    }
+    if (sailorMode && traderSpoken && !hasCargo && cargo && sailor && spritesTouch(sailor, cargo)) {
+        collectCargo(cargo)
+    }
     // Distance check keeps delivery reliable at the edge of the harbor.
     if (hasCargo && !sailorMode && distanceToTile(mySprite, HOME_PORT_COL, HOME_PORT_ROW) <= 40) {
         completeLondonDelivery()
@@ -433,12 +476,7 @@ game.onUpdateInterval(100, function () {
 
 // Cargo is picked up on foot after talking to the trader.
 sprites.onOverlap(SpriteKind.Sailor, SpriteKind.Cargo, function (walker, item) {
-    if (sailorMode && traderSpoken && !hasCargo) {
-        hasCargo = true
-        item.destroy(effects.disintegrate)
-        info.changeScoreBy(10)
-        game.showLongText("Cargo secured! Return to the wooden dock, press A to board, and sail back to London.", DialogLayout.Bottom)
-    }
+    collectCargo(item)
 })
 
 function completeLondonDelivery(): void {
@@ -463,23 +501,7 @@ info.onLifeZero(function () {
 })
 
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate) {
-    if (!pirateHitLock && !sailorMode) {
-        pirateHitLock = true
-        info.changeLifeBy(-1)
-        player.setFlag(SpriteFlag.GhostThroughSprites, true)
-        tiles.placeOnTile(player, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
-        myEnemy.setPosition(PIRATE_COL * 16 + 8, PIRATE_ROW * 16 + 8)
-        pirateAlerted = false
-        pirateWaitTicks = 20
-        if (hasCargo) {
-            hasCargo = false
-            spawnCargoAtColony()
-            game.splash("Cargo lost!", "It has been dropped at the colony.")
-        }
-        pause(900)
-        player.setFlag(SpriteFlag.GhostThroughSprites, false)
-        pirateHitLock = false
-    }
+    handlePirateCollision(player)
 })
 
 // A button: get off the ship, talk to the trader, or get back on.
