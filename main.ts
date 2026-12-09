@@ -11,10 +11,11 @@ namespace SpriteKind {
 const MAP_WIDTH = 200
 const MAP_HEIGHT = 200
 
-function placeColonyDecoration(assetImg: Image, col: number, row: number): void {
-    const prop = sprites.create(assetImg.clone(), SpriteKind.ColonyDecoration)
-    prop.z = 16
-    tiles.placeOnTile(prop, tiles.getTileLocation(col, row))
+function placeSprite(img: Image, kind: number, col: number, row: number, z: number): Sprite {
+    const sprite = sprites.create(img.clone(), kind)
+    sprite.z = z
+    tiles.placeOnTile(sprite, tiles.getTileLocation(col, row))
+    return sprite
 }
 
 let worldTerrain: Image
@@ -67,54 +68,36 @@ let sailor: Sprite
 game.splash("The Atlantic Trade Route", "Bring Caribbean cargo to London")
 buildWorldMap()
 
-let mySprite = sprites.create(images.atlantic_trade_route_assets.ship.clone(), SpriteKind.Player)
-mySprite.z = 20
+let mySprite = placeSprite(images.atlantic_trade_route_assets.ship, SpriteKind.Player, PLAYER_START_COL, PLAYER_START_ROW, 20)
 mySprite.setFlag(SpriteFlag.StayInScreen, false)
 mySprite.setFlag(SpriteFlag.GhostThroughWalls, false)
 info.setLife(3)
 info.setScore(0)
-tiles.placeOnTile(mySprite, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
 scene.cameraFollowSprite(mySprite)
 controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
 
-let myEnemy = sprites.create(images.atlantic_trade_route_assets.pirateShip.clone(), SpriteKind.Enemy)
-myEnemy.z = 20
+let myEnemy = placeSprite(images.atlantic_trade_route_assets.pirateShip, SpriteKind.Enemy, PIRATE_COL, PIRATE_ROW, 20)
 myEnemy.setFlag(SpriteFlag.GhostThroughWalls, false)
-tiles.placeOnTile(myEnemy, tiles.getTileLocation(PIRATE_COL, PIRATE_ROW))
 
-homePort = sprites.create(images.atlantic_trade_route_assets.unionJackPort.clone(), SpriteKind.HomePort)
-homePort.z = 16
-tiles.placeOnTile(homePort, tiles.getTileLocation(HOME_PORT_COL, HOME_PORT_ROW))
+homePort = placeSprite(images.atlantic_trade_route_assets.unionJackPort, SpriteKind.HomePort, HOME_PORT_COL, HOME_PORT_ROW, 16)
 
-dockMarker = sprites.create(images.atlantic_trade_route_assets.dock.clone(), SpriteKind.DockMarker)
-dockMarker.z = 15
-tiles.placeOnTile(dockMarker, tiles.getTileLocation(DOCK_COL, DOCK_ROW))
+dockMarker = placeSprite(images.atlantic_trade_route_assets.dock, SpriteKind.DockMarker, DOCK_COL, DOCK_ROW, 15)
 
-let fortOne = sprites.create(images.atlantic_trade_route_assets.fort.clone(), SpriteKind.FortMarker)
-fortOne.z = 14
-tiles.placeOnTile(fortOne, tiles.getTileLocation(FORT_ONE_COL, FORT_ONE_ROW))
-let fortTwo = sprites.create(images.atlantic_trade_route_assets.fortVariant2.clone(), SpriteKind.FortMarker)
-fortTwo.z = 14
-tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
+let fortOne = placeSprite(images.atlantic_trade_route_assets.fort, SpriteKind.FortMarker, FORT_ONE_COL, FORT_ONE_ROW, 14)
+let fortTwo = placeSprite(images.atlantic_trade_route_assets.fortVariant2, SpriteKind.FortMarker, FORT_TWO_COL, FORT_TWO_ROW, 14)
 
-colony = sprites.create(images.atlantic_trade_route_assets.colony.clone(), SpriteKind.ColonyMarker)
-colony.z = 15
-tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
-colonyNPC = sprites.create(images.atlantic_trade_route_assets.trader.clone(), SpriteKind.ColonyNPC)
-colonyNPC.z = 18
-tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
+colony = placeSprite(images.atlantic_trade_route_assets.colony, SpriteKind.ColonyMarker, COLONY_COL, COLONY_ROW, 15)
+colonyNPC = placeSprite(images.atlantic_trade_route_assets.trader, SpriteKind.ColonyNPC, COLONY_NPC_COL, COLONY_NPC_ROW, 18)
 
 // Add a few buildings and props around the colony.
-placeColonyDecoration(images.atlantic_trade_route_assets.palmTree, 49, 67)
-placeColonyDecoration(images.atlantic_trade_route_assets.storehouse, 51, 66)
-placeColonyDecoration(images.atlantic_trade_route_assets.marketStall, 55, 69)
-placeColonyDecoration(images.atlantic_trade_route_assets.cratesAndBarrel, 51, 70)
+placeSprite(images.atlantic_trade_route_assets.palmTree, SpriteKind.ColonyDecoration, 49, 67, 16)
+placeSprite(images.atlantic_trade_route_assets.storehouse, SpriteKind.ColonyDecoration, 51, 66, 16)
+placeSprite(images.atlantic_trade_route_assets.marketStall, SpriteKind.ColonyDecoration, 55, 69, 16)
+placeSprite(images.atlantic_trade_route_assets.cratesAndBarrel, SpriteKind.ColonyDecoration, 51, 70, 16)
 
 function spawnCargoAtColony(): void {
     if (!hasCargo) {
-        cargo = sprites.create(images.atlantic_trade_route_assets.cargo.clone(), SpriteKind.Cargo)
-        cargo.z = 18
-        tiles.placeOnTile(cargo, tiles.getTileLocation(CARGO_COL, CARGO_ROW))
+        cargo = placeSprite(images.atlantic_trade_route_assets.cargo, SpriteKind.Cargo, CARGO_COL, CARGO_ROW, 18)
     }
 }
 
@@ -213,7 +196,7 @@ game.onUpdateInterval(100, function () {
     }
 
     if (compassBoostTicks > 0) {
-        compassBoostTicks += -1
+        compassBoostTicks--
         if (compassBoostTicks == 0 && !sailorMode) {
             controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
         }
@@ -227,7 +210,7 @@ game.onUpdateInterval(100, function () {
 
     // Give the ship a few seconds to leave the dock.
     if (pirateWaitTicks > 0) {
-        pirateWaitTicks += -1
+        pirateWaitTicks--
         myEnemy.setVelocity(0, 0)
         return
     }
@@ -286,11 +269,9 @@ function disembarkAtColonyDock(): void {
     myEnemy.setVelocity(0, 0)
     myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
     pirateAlerted = false
-    sailor = sprites.create(images.atlantic_trade_route_assets.sailor.clone(), SpriteKind.Sailor)
-    sailor.z = 21
+     sailor = placeSprite(images.atlantic_trade_route_assets.sailor, SpriteKind.Sailor, SAILOR_START_COL, SAILOR_START_ROW, 21)
     sailor.setFlag(SpriteFlag.StayInScreen, false)
     sailor.setFlag(SpriteFlag.GhostThroughWalls, false)
-    tiles.placeOnTile(sailor, tiles.getTileLocation(SAILOR_START_COL, SAILOR_START_ROW))
     controller.moveSprite(sailor, 70, 70)
     scene.cameraFollowSprite(sailor)
     game.showLongText("You have docked at the British Caribbean colony. Walk inland to the trader and press A to speak. The trader will release the cargo for your return voyage.", DialogLayout.Bottom)
