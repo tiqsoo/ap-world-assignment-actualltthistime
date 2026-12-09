@@ -184,8 +184,8 @@ function setSailorTerrainMode(onFoot: boolean): void {
     }
     if (onFoot) {
         // Buildings and props block the sailor.
-        // The colony and trader sprites are larger than one tile, so block their full 2x2 footprints.
-        blockLargeObject(COLONY_NPC_COL, COLONY_NPC_ROW)
+        // Leave the tiles around the trader open so the sailor can approach.
+        worldMap.setWall(COLONY_NPC_COL, COLONY_NPC_ROW, true)
         blockLargeObject(COLONY_COL, COLONY_ROW)
         worldMap.setWall(49, 67, true)
         worldMap.setWall(51, 66, true)
