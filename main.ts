@@ -139,10 +139,14 @@ function setSailorTerrainMode(onFoot: boolean): void {
             const blocked = onFoot
                 ? tile == 1 || tile == 4 || tile == 5 || tile == 6 || tile == 7
                 : tile == 2 || tile == 3 || tile == 4 || tile == 7
-            worldMap.setWall(x, y, edge || blocked)
+            tiles.setWallAt(tiles.getTileLocation(x, y), edge || blocked)
         }
     }
-    if (!onFoot) return
+    if (!onFoot) {
+        // The route arrow is a navigation marker, not an obstacle for the ship.
+        tiles.setWallAt(tiles.getTileLocation(75, 56), false)
+        return
+    }
 
     // Keep the buildings and props solid, but leave room around the trader.
     worldMap.setWall(COLONY_NPC_COL, COLONY_NPC_ROW, true)
